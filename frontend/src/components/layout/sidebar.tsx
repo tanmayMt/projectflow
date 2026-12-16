@@ -14,14 +14,16 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronsUpDown,
+  Moon,
+  Sun,
   X,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/lib/router";
 import { useSession } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Avatar } from "@/components/ui/avatar-group";
+import { useTheme } from "@/lib/theme";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn, roleLabel } from "@/lib/utils";
 
@@ -62,6 +64,8 @@ export function Sidebar({
   const pathname = usePathname();
   const router = useRouter();
   const { data } = useSession();
+  const { theme, setTheme } = useTheme();
+  const dark = theme === "dark" || (theme === "system" && typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const query = navQuery.trim().toLowerCase();
 
   const filterItems = <T extends { label: string }>(items: T[]) =>
@@ -117,7 +121,7 @@ export function Sidebar({
           <SearchInput value={navQuery} onChange={onNavQuery} placeholder="Search navigation" />
         </div>
       ) : null}
-      <nav className="mt-4 flex-1 space-y-4 overflow-y-auto px-0.5 pb-3">
+      <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-0.5 pb-3">
         <div className="space-y-1">
           {!collapsed ? <p className="px-2.5 pb-0.5 text-[11px] font-medium text-muted">General</p> : null}
           {filterItems(workspace).map((item) => (
@@ -137,10 +141,39 @@ export function Sidebar({
           <NavLink href="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <div className={cn("border-t border-border pt-3", collapsed && "flex flex-col items-center")}>
-        <div className={cn("mb-2 flex", collapsed ? "justify-center" : "justify-start px-1")}>
-          <ThemeToggle />
-        </div>
+      <div className={cn("shrink-0 border-t border-border pt-3", collapsed && "flex flex-col items-center")}>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={dark}
+          aria-label={dark ? "Dark Mode" : "Light Mode"}
+          title={dark ? "Dark Mode" : "Light Mode"}
+          onClick={() => setTheme(dark ? "light" : "dark")}
+          className={cn(
+            "mb-2 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left",
+            collapsed ? "w-auto flex-col justify-center gap-1.5 px-1" : "justify-between",
+          )}
+        >
+          <span className={cn("flex min-w-0 items-center gap-2", collapsed && "justify-center")}>
+            {dark ? <Moon className="h-4 w-4 shrink-0 text-muted" /> : <Sun className="h-4 w-4 shrink-0 text-muted" />}
+            {!collapsed ? <span className="truncate text-[13px] font-medium text-foreground">{dark ? "Dark Mode" : "Light Mode"}</span> : null}
+          </span>
+          <span
+            aria-hidden="true"
+            className={cn(
+              "relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full bg-primary transition-colors",
+              collapsed && "h-4 w-7",
+            )}
+          >
+            <span
+              className={cn(
+                "absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform",
+                collapsed ? "h-3 w-3" : "",
+                dark ? (collapsed ? "translate-x-3.5" : "translate-x-[16px]") : "translate-x-0.5",
+              )}
+            />
+          </span>
+        </button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
