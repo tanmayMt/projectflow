@@ -1,18 +1,18 @@
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
-const washes = {
-  lavender: "wash-lavender",
-  mint: "wash-mint",
-  sky: "wash-sky",
-  peach: "wash-peach",
+const toneClass = {
+  default: "bg-primary-soft text-primary",
+  danger: "bg-danger-soft text-danger",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
 } as const;
 
 const badgeClass = {
-  lavender: "bg-[#EEF2FF] text-[#3730A3] dark:bg-[#27254A] dark:text-[#C7D2FE]",
-  mint: "bg-[#ECFDF5] text-[#065F46] dark:bg-[#163024] dark:text-[#86EFAC]",
-  sky: "bg-[#EFF6FF] text-[#1E40AF] dark:bg-[#1E3A5F] dark:text-[#BFDBFE]",
-  peach: "bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#3F1D1D] dark:text-[#FCA5A5]",
+  default: "bg-primary-soft text-primary",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
 } as const;
 
 export function MetricCard({
@@ -20,37 +20,35 @@ export function MetricCard({
   value,
   icon: Icon,
   tone = "default",
-  wash,
   hint,
   badge,
+  compact = false,
 }: {
   label: string;
   value: number | string;
   icon: React.ComponentType<{ className?: string }>;
   tone?: "default" | "danger" | "success" | "warning";
-  wash?: keyof typeof washes;
+  wash?: string;
   hint?: string;
   badge?: string;
+  compact?: boolean;
 }) {
-  const toneClass = {
-    default: "text-primary",
-    danger: "text-danger",
-    success: "text-success",
-    warning: "text-warning",
-  }[tone];
-
   return (
-    <Card className={cn("flex flex-col gap-2 p-4", wash && washes[wash])}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium text-muted">{label}</p>
-        <div className="flex items-center gap-2">
-          {badge ? <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", wash ? badgeClass[wash] : "bg-secondary text-muted")}>{badge}</span> : null}
-          <Icon className={cn("h-4 w-4", toneClass)} />
-        </div>
+    <Card className={cn("flex h-full flex-col justify-between", compact ? "gap-2 p-3.5" : "min-h-[112px] gap-3 p-4")}>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-[12px] font-medium text-muted">{label}</p>
+        <span className={cn("inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md", toneClass[tone])}>
+          <Icon className="h-3.5 w-3.5" />
+        </span>
       </div>
-      <div className="flex items-baseline justify-between gap-2">
-        <p className={cn("text-2xl font-semibold tabular-nums", tone === "danger" ? "text-danger" : "text-foreground")}>{value}</p>
-        {hint ? <span className={cn("text-[11px] tabular-nums", tone === "success" ? "font-medium text-success" : "text-muted")}>{hint}</span> : null}
+      <div className="flex items-end justify-between gap-2">
+        <p className={cn("font-semibold leading-none tracking-tight tabular-nums", compact ? "text-[22px]" : "text-[28px]", tone === "danger" ? "text-danger" : "text-foreground")}>
+          {value}
+        </p>
+        <div className="flex min-w-0 flex-col items-end gap-1">
+          {badge ? <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", badgeClass[tone])}>{badge}</span> : null}
+          {hint ? <span className={cn("max-w-full truncate text-[11px] tabular-nums", tone === "success" ? "font-medium text-success" : "text-muted")}>{hint}</span> : null}
+        </div>
       </div>
     </Card>
   );
