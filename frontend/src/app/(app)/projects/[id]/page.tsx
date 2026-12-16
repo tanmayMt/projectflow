@@ -1,5 +1,5 @@
 import { useParams, useRouter, useSearchParams } from "@/lib/router";
-import { FormEvent, Suspense, useEffect, useState } from "react";
+import { FormEvent, Suspense, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,9 +16,12 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PromptDialog } from "@/components/ui/prompt-dialog";
 import { Avatar } from "@/components/ui/avatar-group";
 import { TaskBoard } from "@/components/tasks/task-board";
-import { TaskDrawer } from "@/components/tasks/task-drawer";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { invalidateTaskViews, queryClient } from "@/lib/query-client";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
+import { LazyTaskDrawer } from "@/components/tasks/lazy-task-drawer";
 import { API_URL } from "@/lib/api";
 import { formatDate, formatDateTime, statusLabel } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -45,14 +48,6 @@ function ProjectDetailPageInner() {
   const router = useRouter();
   const { request, role } = useApi();
   const [tab, setTab] = useState(resolveTab(search.get("tab")));
-  const [project, setProject] = useState<any>(null);
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [activity, setActivity] = useState<any[]>([]);
-  const [discussions, setDiscussions] = useState<any[]>([]);
-  const [documents, setDocuments] = useState<any[]>([]);
-  const [timeline, setTimeline] = useState<any>(null);
-  const [progress, setProgress] = useState<any[]>([]);
-  const [users, setUsers] = useState<any[]>([]);
   const [taskId, setTaskId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -60,32 +55,44 @@ function ProjectDetailPageInner() {
   const [feedbackTarget, setFeedbackTarget] = useState<string | null>(null);
   const [progressForm, setProgressForm] = useState({ progress: 0, completedWork: "", remainingWork: "", blockers: "", nextSteps: "", taskId: "" });
 
-  async function load() {
-    const [p, t, a, d, docs, tl, pu, u] = await Promise.all([
-      request<any>(`/api/projects/${id}`),
-      request<any[]>(`/api/tasks?projectId=${id}&pageSize=100`),
-      request<any[]>(`/api/activity?projectId=${id}&pageSize=30`),
-      request<any>(`/api/discussions/project/${id}`),
-      request<any[]>(`/api/documents?projectId=${id}`),
-      request<any>(`/api/calendar/timeline/${id}`),
-      request<any[]>(`/api/progress?projectId=${id}`),
-      request<any[]>("/api/users?pageSize=50"),
-    ]);
-    setProject(p);
-    setTasks(t);
-    setActivity(a);
-    setDiscussions(d.messages ?? []);
-    setDocuments(docs);
-    setTimeline(tl);
-    setProgress(pu);
-    setUsers(u);
+  const needsTasks = tab === "overview" || tab === "list" || tab === "board";
+  const taskKey = ["tasks", "project", id] as const;
+  const projectQuery = useApiQuery<any>(["project", id], id ? `/api/projects/${id}` : null);
+  const tasksQuery = useApiQuery<any[]>(taskKey, id && needsTasks ? `/api/tasks?projectId=${id}&pageSize=300&view=board` : null);
+  const activityQuery = useApiQuery<any[]>(["activity", id], id && tab === "activity" ? `/api/activity?projectId=${id}&pageSize=30` : null);
+  const discussionsQuery = useApiQuery<any>(["discussions", id], id && tab === "discussions" ? `/api/discussions/project/${id}` : null);
+  const documentsQuery = useApiQuery<any[]>(["documents", id], id && tab === "documents" ? `/api/documents?projectId=${id}` : null);
+  const timelineQuery = useApiQuery<any>(["calendar", "timeline", id], id && tab === "timeline" ? `/api/calendar/timeline/${id}` : null);
+  const progressQuery = useApiQuery<any[]>(["progress", id], id && tab === "overview" ? `/api/progress?projectId=${id}` : null);
+  const usersQuery = useApiQuery<any[]>(["users", "options"], tab === "team" ? "/api/users?pageSize=50" : null, { staleTime: 60_000 });
+
+  const project = projectQuery.data;
+  const tasks = tasksQuery.data ?? [];
+  const activity = activityQuery.data ?? [];
+  const discussions: any[] = discussionsQuery.data?.messages ?? [];
+  const documents = documentsQuery.data ?? [];
+  const timeline = timelineQuery.data;
+  const progress = progressQuery.data ?? [];
+  const users = usersQuery.data ?? [];
+
+  function setTasks(updater: React.SetStateAction<any[]>) {
+    queryClient.setQueryData(taskKey, (current: any[] | undefined) => {
+      const list = current ?? [];
+      return typeof updater === "function" ? updater(list) : updater;
+    });
   }
 
-  useEffect(() => {
-    load().catch((error) => toast.error(error.message));
-  }, [id, request]);
+  async function load() {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["project", id] }),
+      invalidateTaskViews(queryClient),
+      queryClient.invalidateQueries({ queryKey: ["progress", id] }),
+      queryClient.invalidateQueries({ queryKey: ["discussions", id] }),
+      queryClient.invalidateQueries({ queryKey: ["documents"] }),
+    ]);
+  }
 
-  if (!project) return <p className="text-sm text-muted">Loading project...</p>;
+  if (!project) return <PageSkeleton />;
 
   const canManage = role === "ADMIN" || role === "PROJECT_MANAGER";
   const projectOption = [{ id: project.id, name: project.name, members: project.members }];
@@ -400,7 +407,7 @@ function ProjectDetailPageInner() {
         />
       )}
 
-      <TaskDrawer taskId={taskId} onClose={() => setTaskId(null)} onChanged={load} />
+      <LazyTaskDrawer taskId={taskId} onClose={() => setTaskId(null)} onChanged={load} />
       <CreateTaskDialog open={createOpen} onOpenChange={setCreateOpen} projects={projectOption} defaultProjectId={project.id} onCreated={load} />
       <ConfirmDialog
         open={confirmDelete}

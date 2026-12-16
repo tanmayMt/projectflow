@@ -226,7 +226,9 @@ projectsRouter.post("/:id/archive", async (req, res, next) => {
 projectsRouter.delete("/:id", requireRoles(Role.ADMIN, Role.PROJECT_MANAGER), async (req, res, next) => {
   try {
     const id = param(req.params.id);
-    const project = await assertProjectManage(req.user!, id);
+    await assertProjectManage(req.user!, id);
+    const project = await prisma.project.findUnique({ where: { id }, select: { name: true } });
+    if (!project) throw notFound("Project not found");
     await prisma.project.delete({ where: { id } });
     await logActivity({
       actorId: req.user!.id,

@@ -3,8 +3,12 @@ import { useAuth } from "@/lib/auth";
 
 function AuthLoading() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted">
-      Loading ProjectFlow...
+    <div className="flex min-h-screen items-center justify-center bg-background p-6">
+      <div className="w-full max-w-sm space-y-3">
+        <div className="h-8 w-40 animate-pulse rounded-[6px] bg-secondary" />
+        <div className="h-24 animate-pulse rounded-lg bg-secondary" />
+        <div className="h-24 animate-pulse rounded-lg bg-secondary" />
+      </div>
     </div>
   );
 }

@@ -1,20 +1,21 @@
-import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { NativeSelect } from "@/components/ui/select";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Button } from "@/components/ui/button";
+import { PageSkeleton } from "@/components/ui/page-skeleton";
 import { TaskBoard } from "@/components/tasks/task-board";
-import { TaskDrawer } from "@/components/tasks/task-drawer";
+import { LazyTaskDrawer } from "@/components/tasks/lazy-task-drawer";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
 import { usePageActions } from "@/lib/page-actions";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { invalidateTaskViews } from "@/lib/query-client";
 
 export default function BoardPage() {
-  const { request, role } = useApi();
-  const [tasks, setTasks] = useState<any[]>([]);
-  const [projects, setProjects] = useState<any[]>([]);
-  const [members, setMembers] = useState<any[]>([]);
+  const { role } = useApi();
+  const queryClient = useQueryClient();
   const [projectId, setProjectId] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
   const [priority, setPriority] = useState("");
@@ -22,22 +23,29 @@ export default function BoardPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const canCreate = role === "ADMIN" || role === "PROJECT_MANAGER";
 
-  async function load() {
-    const params = new URLSearchParams({ pageSize: "100" });
-    if (projectId) params.set("projectId", projectId);
-    if (assigneeId) params.set("assigneeId", assigneeId);
-    if (priority) params.set("priority", priority);
-    setTasks(await request(`/api/tasks?${params.toString()}`));
+  const params = new URLSearchParams({ pageSize: "300", view: "board" });
+  if (projectId) params.set("projectId", projectId);
+  if (assigneeId) params.set("assigneeId", assigneeId);
+  if (priority) params.set("priority", priority);
+  const taskKey = ["tasks", "board", projectId, assigneeId, priority] as const;
+
+  const tasksQuery = useApiQuery<any[]>(taskKey, `/api/tasks?${params.toString()}`);
+  const projectsQuery = useApiQuery<any[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const membersQuery = useApiQuery<any[]>(["users", "options"], "/api/users?pageSize=50", { staleTime: 60_000 });
+  const tasks = tasksQuery.data ?? [];
+  const projects = projectsQuery.data ?? [];
+  const members = membersQuery.data ?? [];
+
+  function setTasks(updater: React.SetStateAction<any[]>) {
+    queryClient.setQueryData(taskKey, (current: any[] | undefined) => {
+      const list = current ?? [];
+      return typeof updater === "function" ? updater(list) : updater;
+    });
   }
 
-  useEffect(() => {
-    request("/api/projects?pageSize=50").then(setProjects).catch(() => undefined);
-    request("/api/users?pageSize=50").then(setMembers).catch(() => undefined);
-  }, [request]);
-
-  useEffect(() => {
-    load().catch((error) => toast.error(error.message));
-  }, [projectId, assigneeId, priority, request]);
+  async function reload() {
+    await invalidateTaskViews(queryClient);
+  }
 
   usePageActions(
     canCreate ? (
@@ -47,6 +55,8 @@ export default function BoardPage() {
     ) : null,
     [canCreate],
   );
+
+  if (tasksQuery.isLoading && !tasksQuery.data) return <PageSkeleton />;
 
   return (
     <div className="space-y-4">
@@ -59,7 +69,7 @@ export default function BoardPage() {
         }
       />
       <FilterBar>
-        <NativeSelect className="w-48" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
+        <NativeSelect className="w-full sm:w-48" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
           <option value="">All projects</option>
           {projects.map((project) => (
             <option key={project.id} value={project.id}>
@@ -67,7 +77,7 @@ export default function BoardPage() {
             </option>
           ))}
         </NativeSelect>
-        <NativeSelect className="w-44" value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
+        <NativeSelect className="w-full sm:w-44" value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
           <option value="">All assignees</option>
           {members.map((member) => (
             <option key={member.id} value={member.id}>
@@ -75,13 +85,14 @@ export default function BoardPage() {
             </option>
           ))}
         </NativeSelect>
-        <NativeSelect className="w-36" value={priority} onChange={(event) => setPriority(event.target.value)}>
+        <NativeSelect className="w-full sm:w-36" value={priority} onChange={(event) => setPriority(event.target.value)}>
           <option value="">All priorities</option>
           {["LOW", "MEDIUM", "HIGH", "URGENT"].map((item) => (
             <option key={item}>{item}</option>
           ))}
         </NativeSelect>
       </FilterBar>
+      {tasksQuery.isError ? <p className="text-sm text-danger">The board could not be refreshed.</p> : null}
       <TaskBoard
         tasks={tasks}
         setTasks={setTasks}
@@ -89,10 +100,10 @@ export default function BoardPage() {
         canCreate={canCreate}
         defaultProjectId={projectId || projects[0]?.id}
         onOpen={setTaskId}
-        onReload={load}
+        onReload={reload}
       />
-      <TaskDrawer taskId={taskId} onClose={() => setTaskId(null)} onChanged={load} />
-      <CreateTaskDialog open={createOpen} onOpenChange={setCreateOpen} projects={projects} defaultProjectId={projectId || projects[0]?.id} onCreated={load} />
+      <LazyTaskDrawer taskId={taskId} onClose={() => setTaskId(null)} onChanged={reload} />
+      <CreateTaskDialog open={createOpen} onOpenChange={setCreateOpen} projects={projects} defaultProjectId={projectId || projects[0]?.id} onCreated={reload} />
     </div>
   );
 }

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/select";
@@ -10,23 +9,21 @@ import { DataTable } from "@/components/ui/data-table";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { usePageActions } from "@/lib/page-actions";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { Skeleton } from "@/components/ui/skeleton";
 import { download } from "@/lib/api";
 
+const ReportCharts = lazy(() => import("@/components/charts/report-charts"));
+
 export default function ReportsPage() {
-  const { request, token } = useApi();
-  const [projects, setProjects] = useState<any[]>([]);
+  const { token } = useApi();
   const [filters, setFilters] = useState({ projectId: "", from: "", to: "" });
-  const [data, setData] = useState<any>(null);
-
-  useEffect(() => {
-    request("/api/projects?pageSize=50").then(setProjects).catch(() => undefined);
-  }, [request]);
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([key, value]) => value && params.set(key, value));
-    request(`/api/reports?${params.toString()}`).then(setData).catch(() => undefined);
-  }, [filters, request]);
+  const projectsQuery = useApiQuery<any[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const reportParams = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => value && reportParams.set(key, value));
+  const reportsQuery = useApiQuery<any>(["reports", filters], `/api/reports?${reportParams.toString()}`);
+  const projects = projectsQuery.data ?? [];
+  const data = reportsQuery.data;
 
   async function exportCsv() {
     const params = new URLSearchParams();
@@ -46,7 +43,14 @@ export default function ReportsPage() {
     [filters, token],
   );
 
-  if (!data) return <p className="text-sm text-muted">Loading reports...</p>;
+  if (!data) {
+    return (
+      <div className="space-y-3">
+        <Skeleton className="h-8 w-40" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
 
   const projectRows = (data.projectCompletion ?? []).map((row: any) => ({ ...row, id: row.id }));
   const overdueRows = (data.overdue ?? []).map((row: any, index: number) => ({ ...row, id: row.taskCode ?? String(index) }));
@@ -67,40 +71,9 @@ export default function ReportsPage() {
         <Input className="w-40" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
         <Input className="w-40" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
       </FilterBar>
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Task status report</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer>
-              <BarChart data={data.taskStatus}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="status" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#2563EB" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Priority distribution</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer>
-              <BarChart data={data.priorityDistribution}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="priority" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#D97706" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+      <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+        <ReportCharts data={data} />
+      </Suspense>
       <Card>
         <CardHeader>
           <CardTitle>Project completion</CardTitle>
@@ -161,33 +134,7 @@ export default function ReportsPage() {
           />
         </CardContent>
       </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>Weekly and monthly completion</CardTitle>
-        </CardHeader>
-        <CardContent className="grid gap-4 md:grid-cols-2">
-          <div className="h-56">
-            <ResponsiveContainer>
-              <BarChart data={data.weekly}>
-                <XAxis dataKey="label" hide />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="completed" fill="#2563EB" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-          <div className="h-56">
-            <ResponsiveContainer>
-              <BarChart data={data.monthly}>
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} />
-                <Tooltip />
-                <Bar dataKey="completed" fill="#16A34A" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </CardContent>
-      </Card>
+      {null}
     </div>
   );
 }

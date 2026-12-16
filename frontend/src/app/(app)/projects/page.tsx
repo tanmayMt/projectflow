@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useState } from "react";
 import { LayoutGrid, List } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@/lib/router";
@@ -19,20 +19,21 @@ import { AvatarGroup } from "@/components/ui/avatar-group";
 import { ProjectCard, type ProjectCardData } from "@/components/projects/project-card";
 import { usePageActions } from "@/lib/page-actions";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { queryClient } from "@/lib/query-client";
 import { formatDate, statusLabel } from "@/lib/utils";
 
 type Project = ProjectCardData & { startDate: string };
 
 export default function ProjectsPage() {
   const { request, role, user } = useApi();
-  const [items, setItems] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
   const [view, setView] = useState<"grid" | "table">("grid");
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
   const [sort, setSort] = useState("updatedAt");
-  const [managers, setManagers] = useState<{ id: string; name: string; role: string }[]>([]);
+  const debouncedQ = useDebouncedValue(q);
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [formError, setFormError] = useState("");
@@ -47,31 +48,18 @@ export default function ProjectsPage() {
     status: "PLANNING",
   });
 
+  const params = new URLSearchParams({ pageSize: "100", q: debouncedQ, sort, order: sort === "name" ? "asc" : "desc" });
+  if (status) params.set("status", status);
+  if (priority) params.set("priority", priority);
+  const projectsQuery = useApiQuery<Project[]>(["projects", "list", debouncedQ, status, priority, sort], `/api/projects?${params.toString()}`);
+  const usersQuery = useApiQuery<{ id: string; name: string; role: string }[]>(["users", "options"], user?.id ? "/api/users?pageSize=50" : null, { staleTime: 60_000 });
+  const items = projectsQuery.data ?? [];
+  const loading = projectsQuery.isLoading && !projectsQuery.data;
+  const managers = (usersQuery.data ?? []).filter((item) => item.role !== "TEAM_MEMBER");
+
   async function load() {
-    setLoading(true);
-    const params = new URLSearchParams({ pageSize: "100", q, sort, order: sort === "name" ? "asc" : "desc" });
-    if (status) params.set("status", status);
-    if (priority) params.set("priority", priority);
-    setItems(await request<Project[]>(`/api/projects?${params.toString()}`));
-    setLoading(false);
+    await queryClient.invalidateQueries({ queryKey: ["projects"] });
   }
-
-  useEffect(() => {
-    load().catch((error) => {
-      toast.error(error.message);
-      setLoading(false);
-    });
-  }, [q, status, priority, sort, request]);
-
-  useEffect(() => {
-    if (!user?.id) return;
-    request<{ id: string; name: string; role: string }[]>("/api/users?pageSize=50")
-      .then((users) => {
-        setManagers(users.filter((item) => item.role !== "TEAM_MEMBER"));
-        setForm((prev) => ({ ...prev, managerId: user.id }));
-      })
-      .catch(() => undefined);
-  }, [request, user?.id]);
 
   const canCreate = role === "ADMIN" || role === "PROJECT_MANAGER";
 
@@ -86,14 +74,16 @@ export default function ProjectsPage() {
 
   async function createProject(event: FormEvent) {
     event.preventDefault();
-    if (!form.name.trim() || !form.description.trim() || !form.managerId || !form.startDate || !form.endDate) {
+    const managerId = form.managerId || user?.id || "";
+    if (!form.name.trim() || !form.description.trim() || !managerId || !form.startDate || !form.endDate) {
       setFormError("Name, description, manager and dates are required.");
       return;
     }
+    if (creating) return;
     setCreating(true);
     setFormError("");
     try {
-      await request("/api/projects", { method: "POST", body: JSON.stringify(form) });
+      await request("/api/projects", { method: "POST", body: JSON.stringify({ ...form, managerId }) });
       toast.success("Project created");
       setOpen(false);
       await load();
@@ -129,7 +119,7 @@ export default function ProjectsPage() {
                   </div>
                   <div className="space-y-1">
                     <Label required>Manager</Label>
-                    <NativeSelect value={form.managerId} onChange={(event) => setForm({ ...form, managerId: event.target.value })}>
+                    <NativeSelect value={form.managerId || user?.id || ""} onChange={(event) => setForm({ ...form, managerId: event.target.value })}>
                       {managers.map((manager) => (
                         <option key={manager.id} value={manager.id}>
                           {manager.name}
@@ -199,12 +189,21 @@ export default function ProjectsPage() {
           <List className="h-4 w-4" />
         </Button>
       </FilterBar>
+      {projectsQuery.isError ? <p className="text-sm text-danger">Projects could not be loaded.</p> : null}
       {view === "grid" ? (
-        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-          {items.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
-        </div>
+        loading ? (
+          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="h-40 animate-pulse rounded-lg bg-secondary" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {items.map((project) => (
+              <ProjectCard key={project.id} project={project} />
+            ))}
+          </div>
+        )
       ) : (
         <DataTable
           loading={loading}

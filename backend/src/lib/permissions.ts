@@ -14,18 +14,24 @@ export function isManagerOrAdmin(user: AuthUser) {
 export async function getProjectOrThrow(projectId: string) {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
-    include: { members: true },
+    select: { id: true, managerId: true },
   });
   if (!project) throw notFound("Project not found");
   return project;
 }
 
 export async function assertProjectAccess(user: AuthUser, projectId: string) {
-  const project = await getProjectOrThrow(projectId);
-  if (isAdmin(user)) return project;
-  const isMember = project.members.some((m) => m.userId === user.id) || project.managerId === user.id;
-  if (!isMember) throw forbidden("You do not have access to this project");
-  return project;
+  const project = await prisma.project.findUnique({
+    where: { id: projectId },
+    select: {
+      id: true,
+      managerId: true,
+      members: { where: { userId: user.id }, select: { userId: true }, take: 1 },
+    },
+  });
+  if (!project) throw notFound("Project not found");
+  if (isAdmin(user) || project.managerId === user.id || project.members.length > 0) return project;
+  throw forbidden("You do not have access to this project");
 }
 
 export async function assertProjectManage(user: AuthUser, projectId: string) {
@@ -37,14 +43,16 @@ export async function assertProjectManage(user: AuthUser, projectId: string) {
 
 export async function accessibleProjectIds(user: AuthUser): Promise<string[] | "ALL"> {
   if (isAdmin(user)) return "ALL";
-  const memberships = await prisma.projectMember.findMany({
-    where: { userId: user.id },
-    select: { projectId: true },
-  });
-  const managed = await prisma.project.findMany({
-    where: { managerId: user.id },
-    select: { id: true },
-  });
+  const [memberships, managed] = await Promise.all([
+    prisma.projectMember.findMany({
+      where: { userId: user.id },
+      select: { projectId: true },
+    }),
+    prisma.project.findMany({
+      where: { managerId: user.id },
+      select: { id: true },
+    }),
+  ]);
   return [...new Set([...memberships.map((m) => m.projectId), ...managed.map((p) => p.id)])];
 }
 

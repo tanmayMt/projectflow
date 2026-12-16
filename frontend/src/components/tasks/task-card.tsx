@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { MessageSquare, Paperclip } from "lucide-react";
 import { PriorityBadge } from "@/components/ui/priority-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
@@ -18,7 +19,7 @@ export type TaskCardData = {
   _count?: { comments?: number; attachments?: number };
 };
 
-export function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOpen: () => void; className?: string }) {
+export const TaskCard = memo(function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOpen: () => void; className?: string }) {
   return (
     <div
       role="button"
@@ -30,7 +31,7 @@ export function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOp
           onOpen();
         }
       }}
-      className={cn("w-full cursor-pointer rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40", className)}
+      className={cn("task-card w-full cursor-pointer rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40", className)}
     >
       <div className="flex items-start justify-between gap-2">
         <PriorityBadge priority={task.priority} />
@@ -59,4 +60,4 @@ export function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOp
       </div>
     </div>
   );
-}
+});

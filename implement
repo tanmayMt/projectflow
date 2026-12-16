@@ -1,0 +1,143 @@
+# ProjectFlow – Performance Optimisation & Responsive Design
+
+Optimise the entire existing ProjectFlow application located at `C:\Tanmay\projectflow`.
+
+The application must be extremely fast, lightweight, responsive and suitable for production-level usage.
+
+Continue using React.js + Vite, Node.js, Express.js and PostgreSQL. Do not use Next.js.
+
+## 1. Frontend Performance
+
+- Implement route-based lazy loading using React.lazy and Suspense.
+- Implement code splitting and optimise production bundle sizes.
+- Prevent unnecessary component re-renders.
+- Use React.memo, useMemo and useCallback only where beneficial.
+- Remove unused dependencies, components, CSS and JavaScript.
+- Lazy-load heavy components, charts and dialogs.
+- Optimise images, fonts and SVG icons.
+- Use skeleton loaders instead of full-page loading spinners.
+- Keep sidebar and header persistent during page navigation.
+- Avoid unnecessary page refreshes and component remounting.
+- Use virtualised rendering for large tables and task lists where necessary.
+
+## 2. API Performance and Caching
+
+- Use TanStack Query for server-state management and caching.
+- Configure appropriate staleTime and gcTime values.
+- Prevent duplicate and unnecessary API requests.
+- Fetch independent API resources in parallel.
+- Use optimistic updates for task status changes and Kanban movements, with rollback on failure.
+- Implement debounced search and filters.
+- Use server-side pagination for large datasets.
+- Cancel outdated requests when users change filters or navigation.
+- Update only affected query caches after mutations.
+- Avoid refreshing the entire dashboard after small changes.
+
+## 3. Backend Optimisation
+
+- Optimise Express.js controllers and services.
+- Avoid unnecessary database queries and middleware execution.
+- Enable HTTP compression where appropriate.
+- Use efficient asynchronous operations.
+- Implement connection pooling.
+- Avoid blocking operations on the main Node.js thread.
+- Return only required fields in API responses.
+- Use consistent pagination, filtering and sorting.
+- Avoid unnecessary aggressive polling.
+
+## 4. Database Optimisation
+
+- Review Prisma schema and PostgreSQL queries.
+- Add appropriate indexes for commonly searched and filtered fields.
+- Prevent N+1 query problems.
+- Use Prisma select and include efficiently.
+- Optimise dashboard aggregation queries.
+- Implement database-level filtering and pagination.
+- Reuse database connections.
+- Preserve existing database records and integrity.
+
+## 5. Fast Kanban Board
+
+- Ensure drag-and-drop remains smooth.
+- Update task positions immediately using optimistic UI.
+- Persist changes in the background.
+- Restore the previous state if a request fails.
+- Prevent the entire board from re-rendering when a single task changes.
+- Optimise performance for projects containing hundreds of tasks.
+- Load task details only when required.
+
+## 6. Responsive Design
+
+Ensure every page works correctly across:
+
+- 1920px desktop.
+- 1440px desktop.
+- 1366px laptop.
+- 1024px small laptop and tablet.
+- 768px tablet.
+- 375px and above mobile devices.
+
+Implement:
+
+- Responsive and collapsible sidebar.
+- Mobile navigation drawer.
+- Adaptive dashboard grids.
+- Responsive forms and dialogs.
+- Mobile-friendly task details.
+- Touch-friendly buttons and controls.
+- Independently scrollable Kanban columns and tables.
+- Adaptive typography and spacing.
+- No unintended horizontal page scrolling.
+- No clipped text, overlapping elements or broken layouts.
+
+## 7. User Experience
+
+- Make navigation feel immediate.
+- Keep existing content visible during background refetching.
+- Display meaningful loading and error states.
+- Disable duplicate form submissions.
+- Keep animations subtle and lightweight.
+- Respect reduced-motion preferences.
+- Preserve filters, pagination and relevant scroll positions during navigation.
+- Ensure all interactions provide immediate visual feedback.
+
+## 8. Performance Targets
+
+Aim for the following measurable production targets:
+
+- Lighthouse Performance Score: 90 or higher.
+- Lighthouse Accessibility Score: 95 or higher.
+- Largest Contentful Paint: 2.5 seconds or less.
+- Interaction to Next Paint: 200 milliseconds or less.
+- Cumulative Layout Shift: 0.1 or less.
+- Warm API response time: preferably below 300ms for common operations.
+- Smooth scrolling and interactions approaching 60 FPS where supported.
+
+Measure actual performance rather than claiming targets have been achieved without testing.
+
+## 9. Production Optimisation
+
+- Enable Vite production minification and tree shaking.
+- Configure appropriate static asset caching.
+- Compress JavaScript, CSS and API responses.
+- Optimise deployment configuration for Vercel and Render.
+- Review backend and database hosting regions to minimise network latency.
+- Prevent sensitive authenticated responses from being publicly cached.
+
+## 10. Testing and Final Verification
+
+- Run Lighthouse performance audits.
+- Analyse frontend bundle sizes.
+- Identify slow API endpoints.
+- Inspect unnecessary network requests.
+- Test large task lists and Kanban boards.
+- Test desktop, tablet and mobile layouts.
+- Test under simulated slower network conditions.
+- Run TypeScript checks, linting and production builds.
+- Fix identified performance bottlenecks.
+
+Preserve all existing functionality, database records, UI design, authentication and permissions.
+
+Do not introduce unnecessary dependencies or overengineer the application.
+
+Implement actual optimisations across the entire ProjectFlow application and provide a report showing measured performance before and after optimisation, where a baseline is available.

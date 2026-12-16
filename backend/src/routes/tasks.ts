@@ -35,13 +35,30 @@ const taskInclude = {
   _count: { select: { comments: true, attachments: true } },
 } as const;
 
+const taskListSelect = {
+  id: true,
+  taskCode: true,
+  title: true,
+  description: true,
+  projectId: true,
+  startDate: true,
+  dueDate: true,
+  priority: true,
+  status: true,
+  progress: true,
+  project: { select: { id: true, name: true, projectCode: true, managerId: true } },
+  assignees: { select: { user: { select: { id: true, name: true, email: true, image: true } } } },
+  _count: { select: { comments: true, attachments: true } },
+} as const;
+
 function withOverdue<T extends { dueDate: Date | null; status: TaskStatus }>(task: T) {
   return { ...task, overdue: isOverdue(task.dueDate, task.status) };
 }
 
 tasksRouter.get("/", async (req, res, next) => {
   try {
-    const { page, pageSize, skip, take } = pagination(req.query as Record<string, unknown>);
+    const boardView = String(req.query.view ?? "") === "board";
+    const { page, pageSize, skip, take } = pagination(req.query as Record<string, unknown>, boardView ? 300 : 100);
     const ids = await accessibleProjectIds(req.user!);
     const q = String(req.query.q ?? "").trim();
     const projectId = String(req.query.projectId ?? "");
@@ -80,7 +97,7 @@ tasksRouter.get("/", async (req, res, next) => {
         : { dueDate: order as "asc" | "desc" };
 
     const [items, total] = await Promise.all([
-      prisma.task.findMany({ where, include: taskInclude, orderBy, skip, take }),
+      prisma.task.findMany({ where, select: taskListSelect, orderBy, skip, take }),
       prisma.task.count({ where }),
     ]);
 

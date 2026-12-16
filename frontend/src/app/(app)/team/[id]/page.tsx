@@ -1,24 +1,19 @@
 import { useParams } from "@/lib/router";
-import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PriorityBadge } from "@/components/ui/priority-badge";
 import { Avatar } from "@/components/ui/avatar-group";
 import { DataTable } from "@/components/ui/data-table";
-import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
 import { formatDate, roleLabel } from "@/lib/utils";
 
 export default function TeamMemberPage() {
   const { id } = useParams<{ id: string }>();
-  const { request } = useApi();
-  const [user, setUser] = useState<any>(null);
-  const [workload, setWorkload] = useState<any>(null);
-
-  useEffect(() => {
-    request(`/api/users/${id}`).then(setUser).catch(() => undefined);
-    request(`/api/users/${id}/workload`).then(setWorkload).catch(() => undefined);
-  }, [id, request]);
+  const userQuery = useApiQuery<any>(["users", id], id ? `/api/users/${id}` : null);
+  const workloadQuery = useApiQuery<any>(["users", id, "workload"], id ? `/api/users/${id}/workload` : null);
+  const user = userQuery.data;
+  const workload = workloadQuery.data;
 
   if (!user) return <p className="text-sm text-muted">Loading profile...</p>;
 

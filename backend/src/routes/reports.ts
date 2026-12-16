@@ -19,7 +19,14 @@ async function loadReportData(req: { user?: { id: string; role: never }; query: 
       ...(ids === "ALL" ? {} : { id: { in: ids } }),
       ...(projectId ? { id: projectId } : {}),
     },
-    include: { manager: { select: { name: true } } },
+    select: {
+      id: true,
+      projectCode: true,
+      name: true,
+      status: true,
+      progress: true,
+      manager: { select: { name: true } },
+    },
   });
   const projectIds = projects.map((p) => p.id);
   const tasks = await prisma.task.findMany({
@@ -27,9 +34,17 @@ async function loadReportData(req: { user?: { id: string; role: never }; query: 
       projectId: { in: projectIds.length ? projectIds : ["__none__"] },
       ...(from || to ? { createdAt: { ...(from ? { gte: from } : {}), ...(to ? { lte: to } : {}) } } : {}),
     },
-    include: {
+    select: {
+      projectId: true,
+      taskCode: true,
+      title: true,
+      status: true,
+      priority: true,
+      dueDate: true,
+      progress: true,
+      completedAt: true,
       project: { select: { name: true, projectCode: true } },
-      assignees: { include: { user: { select: { id: true, name: true } } } },
+      assignees: { select: { userId: true, user: { select: { id: true, name: true } } } },
     },
   });
   return { projects, tasks };

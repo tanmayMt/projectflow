@@ -8,6 +8,17 @@ export function isOverdue(dueDate: Date | null | undefined, status: TaskStatus, 
   return dueDate.getTime() < now.getTime();
 }
 
+const reminderRuns = new Map<string, number>();
+const REMINDER_INTERVAL_MS = 5 * 60 * 1000;
+
+export function scheduleReminderCheck(userId: string) {
+  const now = Date.now();
+  const previous = reminderRuns.get(userId) ?? 0;
+  if (now - previous < REMINDER_INTERVAL_MS) return;
+  reminderRuns.set(userId, now);
+  void checkDeadlineReminders(userId).catch(() => undefined);
+}
+
 export async function checkDeadlineReminders(userId?: string) {
   const now = new Date();
   const soon = new Date(now.getTime() + 48 * 60 * 60 * 1000);
@@ -19,7 +30,14 @@ export async function checkDeadlineReminders(userId?: string) {
       dueDate: { not: null },
       ...(userId ? { assignees: { some: { userId } } } : {}),
     },
-    include: { assignees: true, project: { select: { name: true } } },
+    select: {
+      id: true,
+      taskCode: true,
+      title: true,
+      dueDate: true,
+      projectId: true,
+      assignees: { select: { userId: true } },
+    },
   });
 
   for (const task of tasks) {

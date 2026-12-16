@@ -3,7 +3,7 @@ import { AccountStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { forbidden, unauthorized } from "../lib/errors";
 import { verifyAccessToken, AuthUser } from "../lib/tokens";
-import { checkDeadlineReminders } from "../lib/reminders";
+import { scheduleReminderCheck } from "../lib/reminders";
 
 export async function requireAuth(req: Request, _res: Response, next: NextFunction) {
   try {
@@ -12,7 +12,10 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     if (!token) throw unauthorized();
 
     const decoded = verifyAccessToken(token);
-    const user = await prisma.user.findUnique({ where: { id: decoded.id } });
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+      select: { id: true, email: true, name: true, role: true, status: true },
+    });
     if (!user) throw unauthorized("Session is no longer valid");
     if (user.status !== AccountStatus.ACTIVE) {
       throw forbidden("This account is not active");
@@ -26,7 +29,7 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
       status: user.status,
     };
 
-    void checkDeadlineReminders(user.id).catch(() => undefined);
+    scheduleReminderCheck(user.id);
     next();
   } catch (error) {
     next(error);

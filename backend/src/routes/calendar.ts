@@ -17,30 +17,39 @@ calendarRouter.get("/", async (req, res, next) => {
     const to = req.query.to ? new Date(String(req.query.to)) : new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0, 23, 59, 59);
     if (projectId) await assertProjectAccess(req.user!, projectId);
 
-    const tasks = await prisma.task.findMany({
-      where: {
-        ...(ids === "ALL" ? {} : { projectId: { in: ids } }),
-        ...(projectId ? { projectId } : {}),
-        ...(assigneeId ? { assignees: { some: { userId: assigneeId } } } : {}),
-        OR: [
-          { dueDate: { gte: from, lte: to } },
-          { startDate: { gte: from, lte: to } },
-        ],
-      },
-      include: {
-        project: { select: { id: true, name: true } },
-        assignees: { include: { user: { select: { id: true, name: true, image: true } } } },
-      },
-    });
-
-    const projects = await prisma.project.findMany({
+    const [tasks, projects] = await Promise.all([
+      prisma.task.findMany({
+        where: {
+          ...(ids === "ALL" ? {} : { projectId: { in: ids } }),
+          ...(projectId ? { projectId } : {}),
+          ...(assigneeId ? { assignees: { some: { userId: assigneeId } } } : {}),
+          OR: [
+            { dueDate: { gte: from, lte: to } },
+            { startDate: { gte: from, lte: to } },
+          ],
+        },
+        select: {
+          id: true,
+          taskCode: true,
+          title: true,
+          status: true,
+          priority: true,
+          progress: true,
+          startDate: true,
+          dueDate: true,
+          project: { select: { id: true, name: true } },
+          assignees: { select: { user: { select: { id: true, name: true, image: true } } } },
+        },
+      }),
+      prisma.project.findMany({
       where: {
         ...(ids === "ALL" ? {} : { id: { in: ids } }),
         ...(projectId ? { id: projectId } : {}),
         endDate: { gte: from, lte: to },
       },
       select: { id: true, name: true, projectCode: true, endDate: true, status: true, priority: true },
-    });
+      }),
+    ]);
 
     return ok(res, {
       tasks: tasks.map((t) => ({ ...t, overdue: isOverdue(t.dueDate, t.status) })),

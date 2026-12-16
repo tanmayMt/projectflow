@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useSession } from "@/lib/auth";
 import { useRouter } from "@/lib/router";
-import { useApi } from "@/hooks/use-api";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { SearchInput } from "@/components/ui/search-input";
@@ -11,21 +11,14 @@ import { formatDateTime } from "@/lib/utils";
 export default function ActivityLogsPage() {
   const { data } = useSession();
   const router = useRouter();
-  const { request } = useApi();
-  const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
+  const activityQuery = useApiQuery<any[]>(["activity", "admin"], "/api/activity/admin?pageSize=100");
+  const items = activityQuery.data ?? [];
+  const loading = activityQuery.isLoading && !activityQuery.data;
 
   useEffect(() => {
     if (data?.user?.role && data.user.role !== "ADMIN") router.replace("/dashboard");
   }, [data, router]);
-
-  useEffect(() => {
-    request<any[]>("/api/activity/admin?pageSize=100")
-      .then(setItems)
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, [request]);
 
   const filtered = items.filter((item) => {
     const needle = q.trim().toLowerCase();

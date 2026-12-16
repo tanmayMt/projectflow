@@ -10,13 +10,16 @@ import { PageHeader } from "@/components/ui/page-header";
 import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { queryClient } from "@/lib/query-client";
 
 export default function AdminUsersPage() {
   const { data } = useSession();
   const router = useRouter();
   const { request } = useApi();
-  const [users, setUsers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const usersQuery = useApiQuery<any[]>(["users", "admin"], "/api/users?pageSize=100");
+  const users = usersQuery.data ?? [];
+  const loading = usersQuery.isLoading && !usersQuery.data;
   const [creating, setCreating] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", password: "Member@123", role: "TEAM_MEMBER", designation: "", department: "" });
 
@@ -25,17 +28,8 @@ export default function AdminUsersPage() {
   }, [data, router]);
 
   async function load() {
-    setLoading(true);
-    setUsers(await request("/api/users?pageSize=100"));
-    setLoading(false);
+    await queryClient.invalidateQueries({ queryKey: ["users"] });
   }
-
-  useEffect(() => {
-    load().catch((error) => {
-      toast.error(error.message);
-      setLoading(false);
-    });
-  }, [request]);
 
   async function createUser(event: FormEvent) {
     event.preventDefault();

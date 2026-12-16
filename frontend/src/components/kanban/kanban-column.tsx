@@ -55,7 +55,7 @@ export function KanbanColumn({
           </DropdownMenu>
         </div>
       </header>
-      <div className="flex flex-1 flex-col gap-2">{children}</div>
+      <div className="flex min-h-0 max-h-[calc(100vh-240px)] flex-1 flex-col">{children}</div>
     </section>
   );
 }

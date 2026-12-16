@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { MoreHorizontal } from "lucide-react";
 import { Link, useRouter } from "@/lib/router";
 import { Card } from "@/components/ui/card";
@@ -25,7 +26,7 @@ export type ProjectCardData = {
   _count?: { tasks: number };
 };
 
-export function ProjectCard({ project }: { project: ProjectCardData }) {
+export const ProjectCard = memo(function ProjectCard({ project }: { project: ProjectCardData }) {
   const router = useRouter();
   const total = project._count?.tasks ?? 0;
   const completed = project.completedTasks ?? Math.round((project.progress / 100) * total);
@@ -75,4 +76,4 @@ export function ProjectCard({ project }: { project: ProjectCardData }) {
       </p>
     </Card>
   );
-}
+});

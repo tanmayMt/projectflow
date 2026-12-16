@@ -1,5 +1,5 @@
 import { useSearchParams } from "@/lib/router";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { FileText, LayoutGrid, List } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,18 +13,19 @@ import { PromptDialog } from "@/components/ui/prompt-dialog";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { usePageActions } from "@/lib/page-actions";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { queryClient } from "@/lib/query-client";
 import { API_URL } from "@/lib/api";
 import { formatBytes, formatDate } from "@/lib/utils";
 
 function DocumentsPageInner() {
   const search = useSearchParams();
   const { request } = useApi();
-  const [projects, setProjects] = useState<any[]>([]);
   const [projectId, setProjectId] = useState(search.get("project") ?? "");
   const [folderId, setFolderId] = useState("");
-  const [docs, setDocs] = useState<any[]>([]);
-  const [folders, setFolders] = useState<any[]>([]);
   const [q, setQ] = useState("");
+  const debouncedQ = useDebouncedValue(q);
   const [mimeType, setMimeType] = useState("");
   const [folderName, setFolderName] = useState("");
   const [dragging, setDragging] = useState(false);
@@ -32,35 +33,29 @@ function DocumentsPageInner() {
   const [renameId, setRenameId] = useState<string | null>(null);
   const [renameValue, setRenameValue] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+
+  const projectsQuery = useApiQuery<any[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data]);
+  const docParams = new URLSearchParams();
+  if (projectId) docParams.set("projectId", projectId);
+  if (debouncedQ) docParams.set("q", debouncedQ);
+  if (mimeType) docParams.set("mimeType", mimeType);
+  if (folderId) docParams.set("folderId", folderId);
+  const docsQuery = useApiQuery<any[]>(["documents", projectId, debouncedQ, mimeType, folderId], `/api/documents?${docParams.toString()}`);
+  const foldersQuery = useApiQuery<any[]>(["documents", "folders", projectId], projectId ? `/api/documents/folders?projectId=${projectId}` : null);
+  const docs = docsQuery.data ?? [];
+  const folders = foldersQuery.data ?? [];
+  const loading = docsQuery.isLoading && !docsQuery.data;
 
   useEffect(() => {
-    request<any[]>("/api/projects?pageSize=50")
-      .then((items) => {
-        setProjects(items);
-        if (!projectId && items[0]) setProjectId(items[0].id);
-      })
-      .catch(() => undefined);
-  }, [request]);
+    if (!projectId && projects[0]) setProjectId(projects[0].id);
+  }, [projectId, projects]);
 
   async function load() {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (projectId) params.set("projectId", projectId);
-    if (q) params.set("q", q);
-    if (mimeType) params.set("mimeType", mimeType);
-    if (folderId) params.set("folderId", folderId);
-    setDocs(await request(`/api/documents?${params.toString()}`));
-    if (projectId) setFolders(await request(`/api/documents/folders?projectId=${projectId}`));
-    setLoading(false);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["documents"] }),
+    ]);
   }
-
-  useEffect(() => {
-    load().catch((error) => {
-      toast.error(error.message);
-      setLoading(false);
-    });
-  }, [projectId, q, mimeType, folderId, request]);
 
   async function uploadFile(file: File) {
     if (!projectId) return;

@@ -7,26 +7,26 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
 
 export default function ProfilePage() {
   const { request, user } = useApi();
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ name: "", designation: "", department: "", phone: "", bio: "" });
 
+  const profileQuery = useApiQuery<any>(["users", user?.id], user?.id ? `/api/users/${user.id}` : null);
+
   useEffect(() => {
-    if (!user?.id) return;
-    request<any>(`/api/users/${user.id}`)
-      .then((data) => {
-        setForm({
-          name: data.name ?? "",
-          designation: data.designation ?? "",
-          department: data.department ?? "",
-          phone: data.phone ?? "",
-          bio: data.bio ?? "",
-        });
-      })
-      .catch(() => undefined);
-  }, [user?.id, request]);
+    const data = profileQuery.data;
+    if (!data) return;
+    setForm({
+      name: data.name ?? "",
+      designation: data.designation ?? "",
+      department: data.department ?? "",
+      phone: data.phone ?? "",
+      bio: data.bio ?? "",
+    });
+  }, [profileQuery.data]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();

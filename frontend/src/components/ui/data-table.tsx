@@ -25,6 +25,9 @@ export function DataTable<T extends { id: string }>({
   selectedIds,
   onSelectedChange,
   onRowClick,
+  page: controlledPage,
+  pageCount: controlledPageCount,
+  onPageChange,
 }: {
   columns: DataTableColumn<T>[];
   rows: T[];
@@ -36,6 +39,9 @@ export function DataTable<T extends { id: string }>({
   selectedIds?: string[];
   onSelectedChange?: (ids: string[]) => void;
   onRowClick?: (row: T) => void;
+  page?: number;
+  pageCount?: number;
+  onPageChange?: (page: number) => void;
 }) {
   const [page, setPage] = useState(1);
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -53,9 +59,10 @@ export function DataTable<T extends { id: string }>({
     });
   }, [columns, rows, sortDir, sortKey]);
 
-  const pageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
-  const visible = sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const localPageCount = Math.max(1, Math.ceil(sorted.length / pageSize));
+  const pageCount = controlledPageCount ?? localPageCount;
+  const currentPage = Math.min(controlledPage ?? page, pageCount);
+  const visible = controlledPageCount ? sorted : sorted.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const selected = selectedIds ?? [];
 
   function toggleSort(key: string) {
@@ -140,7 +147,14 @@ export function DataTable<T extends { id: string }>({
           </tbody>
         </table>
       </div>
-      <Pagination page={currentPage} pageCount={pageCount} onPageChange={setPage} />
+      <Pagination
+        page={currentPage}
+        pageCount={pageCount}
+        onPageChange={(next) => {
+          setPage(next);
+          onPageChange?.(next);
+        }}
+      />
     </div>
   );
 }

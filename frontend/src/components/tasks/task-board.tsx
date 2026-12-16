@@ -1,10 +1,11 @@
 import { DndContext, DragEndEvent, PointerSensor, useDraggable, useSensor, useSensors } from "@dnd-kit/core";
-import { useMemo, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { KanbanColumn } from "@/components/kanban/kanban-column";
 import { TaskCard, type TaskCardData } from "@/components/tasks/task-card";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
 import { useApi } from "@/hooks/use-api";
+import { invalidateTaskViews } from "@/lib/query-client";
 
 const columns = [
   { id: "TODO", title: "To Do" },
@@ -14,6 +15,8 @@ const columns = [
 ];
 
 type BoardTask = TaskCardData & { status: string };
+
+const ROW_HEIGHT = 176;
 
 export function TaskBoard({
   tasks,
@@ -30,20 +33,22 @@ export function TaskBoard({
   canCreate: boolean;
   defaultProjectId?: string;
   onOpen: (id: string) => void;
-  onReload: () => Promise<void>;
+  onReload: () => Promise<void> | void;
 }) {
   const { request } = useApi();
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
   const [createOpen, setCreateOpen] = useState(false);
   const [createStatus, setCreateStatus] = useState("TODO");
+  const pending = useRef(new Set<string>());
 
   const grouped = useMemo(() => Object.fromEntries(columns.map((column) => [column.id, tasks.filter((task) => task.status === column.id)])), [tasks]);
 
   async function onDragEnd(event: DragEndEvent) {
     const task = tasks.find((item) => item.id === event.active.id);
     const nextStatus = String(event.over?.id ?? "");
-    if (!task || !nextStatus || task.status === nextStatus) return;
+    if (!task || !nextStatus || task.status === nextStatus || pending.current.has(task.id)) return;
     const previous = tasks;
+    pending.current.add(task.id);
     setTasks((current) => current.map((item) => (item.id === task.id ? { ...item, status: nextStatus } : item)));
     try {
       if (nextStatus === "UNDER_REVIEW") {
@@ -52,10 +57,12 @@ export function TaskBoard({
         await request(`/api/tasks/${task.id}/status`, { method: "POST", body: JSON.stringify({ status: nextStatus }) });
       }
       toast.success("Task moved");
-      await onReload();
+      void invalidateTaskViews();
     } catch (error) {
       setTasks(previous);
       toast.error(error instanceof Error ? error.message : "Could not move task");
+    } finally {
+      pending.current.delete(task.id);
     }
   }
 
@@ -75,9 +82,7 @@ export function TaskBoard({
                 setCreateOpen(true);
               }}
             >
-              {grouped[column.id].map((task) => (
-                <DraggableTask key={task.id} task={task} onOpen={() => onOpen(task.id)} />
-              ))}
+              <ColumnTasks tasks={grouped[column.id]} onOpen={onOpen} />
             </KanbanColumn>
           ))}
         </div>
@@ -94,12 +99,47 @@ export function TaskBoard({
   );
 }
 
-function DraggableTask({ task, onOpen }: { task: BoardTask; onOpen: () => void }) {
+function ColumnTasks({ tasks, onOpen }: { tasks: BoardTask[]; onOpen: (id: string) => void }) {
+  const [scrollTop, setScrollTop] = useState(0);
+  const viewport = 560;
+
+  if (tasks.length <= 40) {
+    return (
+      <div className="flex flex-col gap-2 overflow-y-auto pr-1">
+        {tasks.map((task) => (
+          <DraggableTask key={task.id} task={task} onOpen={onOpen} />
+        ))}
+      </div>
+    );
+  }
+
+  const start = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 4);
+  const visibleCount = Math.ceil(viewport / ROW_HEIGHT) + 8;
+  const slice = tasks.slice(start, start + visibleCount);
+
+  return (
+    <div
+      className="overflow-y-auto pr-1"
+      style={{ maxHeight: viewport }}
+      onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+    >
+      <div className="relative" style={{ height: tasks.length * ROW_HEIGHT }}>
+        {slice.map((task, index) => (
+          <div key={task.id} className="absolute left-0 right-0" style={{ top: (start + index) * ROW_HEIGHT }}>
+            <DraggableTask task={task} onOpen={onOpen} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const DraggableTask = memo(function DraggableTask({ task, onOpen }: { task: BoardTask; onOpen: (id: string) => void }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id });
   const style = transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined;
   return (
     <div ref={setNodeRef} style={style} className={isDragging ? "opacity-70" : undefined} {...listeners} {...attributes}>
-      <TaskCard task={task} onOpen={onOpen} />
+      <TaskCard task={task} onOpen={() => onOpen(task.id)} />
     </div>
   );
-}
+});

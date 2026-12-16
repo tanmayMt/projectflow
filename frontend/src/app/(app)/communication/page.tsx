@@ -1,5 +1,7 @@
 import { useSearchParams } from "@/lib/router";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { queryClient } from "@/lib/query-client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,45 +17,50 @@ import { formatDateTime } from "@/lib/utils";
 function CommunicationPageInner() {
   const search = useSearchParams();
   const { request, user } = useApi();
-  const [projects, setProjects] = useState<any[]>([]);
   const [projectId, setProjectId] = useState(search.get("project") ?? "");
-  const [messages, setMessages] = useState<any[]>([]);
-  const [unread, setUnread] = useState(0);
   const [content, setContent] = useState("");
   const [replyTo, setReplyTo] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState("");
   const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+
+  const projectsQuery = useApiQuery<any[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const projects = useMemo(() => projectsQuery.data ?? [], [projectsQuery.data]);
+  const discussionsQuery = useApiQuery<any>(
+    ["discussions", projectId],
+    projectId ? `/api/discussions/project/${projectId}` : null,
+    { refetchInterval: 20_000 },
+  );
+  const messages: any[] = discussionsQuery.data?.messages ?? [];
+  const unread = discussionsQuery.data?.unread ?? 0;
 
   useEffect(() => {
-    request<any[]>("/api/projects?pageSize=50")
-      .then((items) => {
-        setProjects(items);
-        if (!projectId && items[0]) setProjectId(items[0].id);
-      })
-      .catch(() => undefined);
-  }, [request]);
+    if (!projectId && projects[0]) setProjectId(projects[0].id);
+  }, [projectId, projects]);
 
-  async function load() {
+  useEffect(() => {
     if (!projectId) return;
-    const data = await request<any>(`/api/discussions/project/${projectId}`);
-    setMessages(data.messages ?? []);
-    setUnread(data.unread ?? 0);
-    await request(`/api/discussions/project/${projectId}/read`, { method: "POST" });
-  }
-
-  useEffect(() => {
-    load().catch((error) => toast.error(error.message));
-    const timer = window.setInterval(() => load().catch(() => undefined), 5000);
-    return () => window.clearInterval(timer);
+    request(`/api/discussions/project/${projectId}/read`, { method: "POST" }).catch(() => undefined);
   }, [projectId, request]);
 
+  async function load() {
+    await queryClient.invalidateQueries({ queryKey: ["discussions", projectId] });
+  }
+
   async function send() {
-    if (!content.trim() || !projectId) return;
-    await request("/api/discussions", { method: "POST", body: JSON.stringify({ projectId, content, parentId: replyTo ?? undefined }) });
-    setContent("");
-    setReplyTo(null);
-    await load();
+    if (!content.trim() || !projectId || sending) return;
+    setSending(true);
+    try {
+      await request("/api/discussions", { method: "POST", body: JSON.stringify({ projectId, content, parentId: replyTo ?? undefined }) });
+      setContent("");
+      setReplyTo(null);
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not send message");
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -143,7 +150,9 @@ function CommunicationPageInner() {
       </div>
       <div className="flex gap-2">
         <Input value={content} onChange={(event) => setContent(event.target.value)} placeholder={replyTo ? "Write a reply" : "Write a message. Mention teammates with @email"} />
-        <Button onClick={() => void send()}>Send</Button>
+        <Button onClick={() => void send()} disabled={sending}>
+          {sending ? "Sending..." : "Send"}
+        </Button>
       </div>
       <PromptDialog
         open={Boolean(editId)}

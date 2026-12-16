@@ -6,7 +6,7 @@
   --background: #ffffff;
   --foreground: #111827;
   --card: #ffffff;
-  --muted: #6b7280;
+  --muted: #5b6472;
   --border: #e5e7eb;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
@@ -77,4 +77,30 @@ body {
 
 .recharts-cartesian-grid line {
   stroke: var(--border);
+}
+
+.task-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 168px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  select,
+  input,
+  textarea {
+    min-height: 40px;
+  }
 }

@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { lazy, Suspense, useState } from "react";
 import { AlertTriangle, CheckCircle2, ClipboardList, FolderKanban, ListTodo } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/select";
@@ -10,19 +9,10 @@ import { FilterBar } from "@/components/ui/filter-bar";
 import { MetricCard } from "@/components/ui/metric-card";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
 import { formatDate } from "@/lib/utils";
 
-const STATUS_COLORS: Record<string, string> = {
-  "To Do": "#9CA3AF",
-  "In Progress": "#2563EB",
-  "Under Review": "#7C3AED",
-  Completed: "#16A34A",
-  TODO: "#9CA3AF",
-  IN_PROGRESS: "#2563EB",
-  UNDER_REVIEW: "#7C3AED",
-  COMPLETED: "#16A34A",
-};
+const DashboardCharts = lazy(() => import("@/components/charts/dashboard-charts"));
 
 type Dashboard = {
   cards: Record<string, number>;
@@ -37,22 +27,16 @@ type Dashboard = {
 };
 
 export default function DashboardPage() {
-  const { request } = useApi();
-  const [data, setData] = useState<Dashboard | null>(null);
-  const [projects, setProjects] = useState<{ id: string; name: string }[]>([]);
-  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
   const [filters, setFilters] = useState({ projectId: "", memberId: "", from: "", to: "" });
+  const params = new URLSearchParams();
+  Object.entries(filters).forEach(([key, value]) => value && params.set(key, value));
 
-  useEffect(() => {
-    request<{ id: string; name: string }[]>("/api/projects?pageSize=50").then(setProjects).catch(() => undefined);
-    request<{ id: string; name: string }[]>("/api/users?pageSize=50").then(setMembers).catch(() => undefined);
-  }, [request]);
-
-  useEffect(() => {
-    const params = new URLSearchParams();
-    Object.entries(filters).forEach(([key, value]) => value && params.set(key, value));
-    request<Dashboard>(`/api/dashboard?${params.toString()}`).then(setData).catch(() => setData(null));
-  }, [filters, request]);
+  const projectsQuery = useApiQuery<{ id: string; name: string }[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const membersQuery = useApiQuery<{ id: string; name: string }[]>(["users", "options"], "/api/users?pageSize=50", { staleTime: 60_000 });
+  const dashboardQuery = useApiQuery<Dashboard>(["dashboard", filters], `/api/dashboard?${params.toString()}`);
+  const data = dashboardQuery.data;
+  const projects = projectsQuery.data ?? [];
+  const members = membersQuery.data ?? [];
 
   if (!data) {
     return (
@@ -68,7 +52,7 @@ export default function DashboardPage() {
     <div className="space-y-5">
       <PageHeader title="Dashboard" description="Operational view for Suro Bharati Sangeet Kala Kendra." />
       <FilterBar>
-        <NativeSelect className="w-44" value={filters.projectId} onChange={(event) => setFilters({ ...filters, projectId: event.target.value })}>
+        <NativeSelect className="w-full sm:w-44" value={filters.projectId} onChange={(event) => setFilters({ ...filters, projectId: event.target.value })}>
           <option value="">All projects</option>
           {projects.map((project) => (
             <option key={project.id} value={project.id}>
@@ -76,7 +60,7 @@ export default function DashboardPage() {
             </option>
           ))}
         </NativeSelect>
-        <NativeSelect className="w-44" value={filters.memberId} onChange={(event) => setFilters({ ...filters, memberId: event.target.value })}>
+        <NativeSelect className="w-full sm:w-44" value={filters.memberId} onChange={(event) => setFilters({ ...filters, memberId: event.target.value })}>
           <option value="">All members</option>
           {members.map((member) => (
             <option key={member.id} value={member.id}>
@@ -84,9 +68,11 @@ export default function DashboardPage() {
             </option>
           ))}
         </NativeSelect>
-        <Input className="w-40" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-        <Input className="w-40" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
+        <Input className="w-full sm:w-40" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
+        <Input className="w-full sm:w-40" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
       </FilterBar>
+      {dashboardQuery.isFetching ? <p className="text-[12px] text-muted">Updating dashboard…</p> : null}
+      {dashboardQuery.isError ? <p className="text-sm text-danger">Dashboard could not be refreshed. Showing the last loaded data.</p> : null}
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <MetricCard label="Total Projects" value={data.cards.totalProjects} icon={FolderKanban} />
         <MetricCard label="Total Tasks" value={data.cards.totalTasks} icon={ClipboardList} />
@@ -99,49 +85,9 @@ export default function DashboardPage() {
         <MetricCard label="Under Review" value={data.cards.tasksUnderReview} icon={ClipboardList} />
         <MetricCard label="Team Members" value={data.cards.teamMembers} icon={CheckCircle2} />
       </div>
-      <div className="grid gap-4 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Task status distribution</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie data={data.statusDistribution} dataKey="value" nameKey="name" innerRadius={52} outerRadius={84}>
-                  {data.statusDistribution.map((item, index) => (
-                    <Cell key={item.name} fill={STATUS_COLORS[item.name] ?? ["#9CA3AF", "#2563EB", "#7C3AED", "#16A34A"][index % 4]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="mt-2 flex flex-wrap gap-3 text-[12px] text-muted">
-              {data.statusDistribution.map((item, index) => (
-                <span key={item.name} className="inline-flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full" style={{ background: STATUS_COLORS[item.name] ?? ["#9CA3AF", "#2563EB", "#7C3AED", "#16A34A"][index % 4] }} />
-                  {item.name}: {item.value}
-                </span>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Weekly task completion</CardTitle>
-          </CardHeader>
-          <CardContent className="h-64">
-            <ResponsiveContainer>
-              <BarChart data={data.weeklyCompletion}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="label" tick={{ fontSize: 12 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
-                <Tooltip />
-                <Bar dataKey="completed" fill="#2563EB" radius={4} />
-              </BarChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-      </div>
+      <Suspense fallback={<Skeleton className="h-64 w-full" />}>
+        <DashboardCharts statusDistribution={data.statusDistribution} weeklyCompletion={data.weeklyCompletion} />
+      </Suspense>
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader>
@@ -150,8 +96,8 @@ export default function DashboardPage() {
           <CardContent className="space-y-3">
             {data.projectProgress.map((project) => (
               <div key={project.id}>
-                <div className="mb-1 flex justify-between text-sm">
-                  <span>{project.name}</span>
+                <div className="mb-1 flex justify-between gap-2 text-sm">
+                  <span className="min-w-0 truncate">{project.name}</span>
                   <span className="text-muted">{project.progress}%</span>
                 </div>
                 <ProgressBar value={project.progress} />
@@ -166,9 +112,9 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {data.teamWorkload.map((row) => (
-              <div key={row.name} className="flex justify-between">
-                <span>{row.name}</span>
-                <span className="text-muted">
+              <div key={row.name} className="flex justify-between gap-2">
+                <span className="min-w-0 truncate">{row.name}</span>
+                <span className="shrink-0 text-muted">
                   {row.pending} pending · {row.completed} done
                 </span>
               </div>
@@ -183,7 +129,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {data.upcomingDeadlines.map((item) => (
-              <p key={item.id}>
+              <p key={item.id} className="break-words">
                 {item.taskCode} · {item.title} · {formatDate(item.dueDate)}
               </p>
             ))}
@@ -196,7 +142,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {data.overdueList.map((item) => (
-              <p key={item.id} className="text-danger">
+              <p key={item.id} className="break-words text-danger">
                 {item.taskCode} · {item.title}
               </p>
             ))}
@@ -209,7 +155,9 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             {data.recentActivity.map((item) => (
-              <p key={item.id}>{item.summary}</p>
+              <p key={item.id} className="break-words">
+                {item.summary}
+              </p>
             ))}
           </CardContent>
         </Card>
@@ -221,7 +169,7 @@ export default function DashboardPage() {
         <CardContent className="space-y-2 text-sm">
           {data.myTasks.map((task) => (
             <div key={task.id} className="flex items-center justify-between gap-2">
-              <span>
+              <span className="min-w-0 break-words">
                 {task.taskCode} · {task.title}
               </span>
               <StatusBadge status={task.status} />

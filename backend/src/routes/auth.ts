@@ -40,7 +40,17 @@ function publicUser(user: {
   status: AccountStatus;
   joinedAt: Date;
 }) {
-  return user;
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    image: user.image,
+    role: user.role,
+    designation: user.designation,
+    department: user.department,
+    status: user.status,
+    joinedAt: user.joinedAt,
+  };
 }
 
 export const authRouter = Router();

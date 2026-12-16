@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "@/lib/router";
 import { NativeSelect } from "@/components/ui/select";
 import { PageHeader } from "@/components/ui/page-header";
@@ -8,27 +8,21 @@ import { DataTable } from "@/components/ui/data-table";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Avatar } from "@/components/ui/avatar-group";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
+import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { roleLabel } from "@/lib/utils";
 
 export default function TeamPage() {
-  const { request } = useApi();
-  const [users, setUsers] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [role, setRole] = useState("");
   const [status, setStatus] = useState("");
-
-  useEffect(() => {
-    const params = new URLSearchParams({ pageSize: "100", q });
-    if (role) params.set("role", role);
-    if (status) params.set("status", status);
-    setLoading(true);
-    request<any[]>(`/api/users?${params.toString()}`)
-      .then(setUsers)
-      .catch(() => undefined)
-      .finally(() => setLoading(false));
-  }, [q, role, status, request]);
+  const debouncedQ = useDebouncedValue(q);
+  const params = new URLSearchParams({ pageSize: "100", q: debouncedQ });
+  if (role) params.set("role", role);
+  if (status) params.set("status", status);
+  const usersQuery = useApiQuery<any[]>(["users", "team", debouncedQ, role, status], `/api/users?${params.toString()}`);
+  const users = usersQuery.data ?? [];
+  const loading = usersQuery.isLoading && !usersQuery.data;
 
   return (
     <div className="space-y-4">

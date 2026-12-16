@@ -1,22 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
-import { toast } from "sonner";
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/select";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
-import { TaskDrawer } from "@/components/tasks/task-drawer";
-import { useApi } from "@/hooks/use-api";
+import { LazyTaskDrawer } from "@/components/tasks/lazy-task-drawer";
+import { useApiQuery } from "@/hooks/use-api-query";
 import { formatDate } from "@/lib/utils";
 
 export default function CalendarPage() {
-  const { request } = useApi();
   const [view, setView] = useState<"month" | "week">("month");
   const [cursor, setCursor] = useState(new Date());
   const [projectId, setProjectId] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
-  const [projects, setProjects] = useState<any[]>([]);
-  const [members, setMembers] = useState<any[]>([]);
-  const [data, setData] = useState<{ tasks: any[]; projectDeadlines: any[] }>({ tasks: [], projectDeadlines: [] });
   const [taskId, setTaskId] = useState<string | null>(null);
 
   const range = useMemo(() => {
@@ -35,17 +30,18 @@ export default function CalendarPage() {
     return { start, end };
   }, [cursor, view]);
 
-  useEffect(() => {
-    request("/api/projects?pageSize=50").then(setProjects).catch(() => undefined);
-    request("/api/users?pageSize=50").then(setMembers).catch(() => undefined);
-  }, [request]);
-
-  useEffect(() => {
-    const params = new URLSearchParams({ from: range.start.toISOString(), to: range.end.toISOString() });
-    if (projectId) params.set("projectId", projectId);
-    if (assigneeId) params.set("assigneeId", assigneeId);
-    request<{ tasks: any[]; projectDeadlines: any[] }>(`/api/calendar?${params.toString()}`).then(setData).catch((error) => toast.error(error.message));
-  }, [range, projectId, assigneeId, request]);
+  const projectsQuery = useApiQuery<any[]>(["projects", "options"], "/api/projects?pageSize=50", { staleTime: 60_000 });
+  const membersQuery = useApiQuery<any[]>(["users", "options"], "/api/users?pageSize=50", { staleTime: 60_000 });
+  const calendarParams = new URLSearchParams({ from: range.start.toISOString(), to: range.end.toISOString() });
+  if (projectId) calendarParams.set("projectId", projectId);
+  if (assigneeId) calendarParams.set("assigneeId", assigneeId);
+  const calendarQuery = useApiQuery<{ tasks: any[]; projectDeadlines: any[] }>(
+    ["calendar", range.start.toISOString(), range.end.toISOString(), projectId, assigneeId],
+    `/api/calendar?${calendarParams.toString()}`,
+  );
+  const projects = projectsQuery.data ?? [];
+  const members = membersQuery.data ?? [];
+  const data = calendarQuery.data ?? { tasks: [], projectDeadlines: [] };
 
   const days = useMemo(() => {
     const items: Date[] = [];
@@ -99,7 +95,9 @@ export default function CalendarPage() {
           ))}
         </NativeSelect>
       </FilterBar>
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-7">
+      {calendarQuery.isError ? <p className="text-sm text-danger">Calendar could not be loaded.</p> : null}
+      <div className="overflow-x-auto">
+      <div className="grid min-w-[720px] grid-cols-7 gap-2 md:min-w-0">
         {days.map((day) => {
           const key = day.toISOString().slice(0, 10);
           const dayTasks = data.tasks.filter((task) => (task.dueDate && task.dueDate.slice(0, 10) === key) || (task.startDate && task.startDate.slice(0, 10) === key));
@@ -122,6 +120,7 @@ export default function CalendarPage() {
           );
         })}
       </div>
+      </div>
       <div>
         <h2 className="mb-2 text-base font-semibold">Upcoming in this range</h2>
         {data.tasks.map((task) => (
@@ -130,7 +129,7 @@ export default function CalendarPage() {
           </button>
         ))}
       </div>
-      <TaskDrawer taskId={taskId} onClose={() => setTaskId(null)} />
+      <LazyTaskDrawer taskId={taskId} onClose={() => setTaskId(null)} />
     </div>
   );
 }

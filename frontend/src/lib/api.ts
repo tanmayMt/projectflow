@@ -50,6 +50,7 @@ function toAxiosConfig(path: string, options: ApiOptions, responseType: AxiosReq
     data: parseBody(options.body ?? undefined),
     headers,
     responseType,
+    signal: options.signal ?? undefined,
   };
 }
 

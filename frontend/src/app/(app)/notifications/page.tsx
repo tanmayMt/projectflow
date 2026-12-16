@@ -1,24 +1,21 @@
 import { useRouter } from "@/lib/router";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
 import { useApi } from "@/hooks/use-api";
+import { useApiMetaQuery } from "@/hooks/use-api-query";
+import { queryClient } from "@/lib/query-client";
 import { formatDateTime } from "@/lib/utils";
 
 export default function NotificationsPage() {
-  const { request, requestWithMeta } = useApi();
+  const { request } = useApi();
   const router = useRouter();
-  const [items, setItems] = useState<any[]>([]);
+  const notificationsQuery = useApiMetaQuery<any[]>(["notifications", "page"], "/api/notifications?pageSize=50");
+  const items = notificationsQuery.data?.data ?? [];
 
   async function load() {
-    const payload = await requestWithMeta<any[]>("/api/notifications?pageSize=50");
-    setItems(payload.data);
+    await queryClient.invalidateQueries({ queryKey: ["notifications"] });
   }
-
-  useEffect(() => {
-    load().catch(() => undefined);
-  }, [request]);
 
   return (
     <div className="space-y-4">

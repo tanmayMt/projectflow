@@ -121,6 +121,7 @@ model User {
   reviewedTasks       Task[]               @relation("TaskReviewer")
 
   @@index([role, status])
+  @@index([name])
 }
 
 model Account {
@@ -190,6 +191,8 @@ model Project {
   @@index([status, archived])
   @@index([managerId])
   @@index([endDate])
+  @@index([archived, updatedAt])
+  @@index([name])
 }
 
 model ProjectMember {
@@ -241,7 +244,9 @@ model Task {
   activityLogs    ActivityLog[]
 
   @@index([projectId, status])
+  @@index([projectId, dueDate])
   @@index([dueDate, status])
+  @@index([status, completedAt])
   @@index([priority])
 }
 

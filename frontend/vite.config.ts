@@ -18,5 +18,23 @@ export default defineConfig({
   preview: {
     port: 3000,
     strictPort: true,
+    headers: {
+      "Cache-Control": "no-cache",
+    },
+  },
+  build: {
+    target: "es2022",
+    cssMinify: true,
+    sourcemap: false,
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-router-dom"],
+          query: ["@tanstack/react-query"],
+          charts: ["recharts"],
+          dnd: ["@dnd-kit/core", "@dnd-kit/sortable", "@dnd-kit/utilities"],
+        },
+      },
+    },
   },
 });
