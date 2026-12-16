@@ -164,6 +164,30 @@ body {
   box-shadow: var(--shadow-card);
 }
 
+.auth-backdrop {
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(254, 215, 170, 0.42) 0%, rgba(246, 246, 243, 0) 70%),
+    radial-gradient(rgba(24, 24, 27, 0.065) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  background-color: #f6f6f3;
+}
+
+.dark .auth-backdrop {
+  background:
+    radial-gradient(ellipse 75% 42% at 50% 0%, rgba(194, 65, 12, 0.28) 0%, rgba(20, 19, 17, 0) 70%),
+    radial-gradient(rgba(244, 244, 240, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  background-color: #141311;
+}
+
+.auth-outer {
+  box-shadow: 0 24px 48px -12px rgba(24, 24, 27, 0.08), 0 4px 12px -2px rgba(24, 24, 27, 0.04);
+}
+
+.dark .auth-outer {
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.45), 0 4px 12px -2px rgba(0, 0, 0, 0.28);
+}
+
 .recharts-text {
   fill: var(--muted);
 }

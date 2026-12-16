@@ -1,17 +1,17 @@
 import { FormEvent, useState } from "react";
-import { Link, useRouter } from "@/lib/router";
+import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
+import { useRouter } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AuthLabel, AuthShell } from "@/components/auth/auth-shell";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function RegisterPage() {
   const router = useRouter();
   const { login } = useAuth();
   const [form, setForm] = useState({ name: "", email: "", password: "", designation: "", department: "" });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -31,51 +31,101 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="shell-glow relative flex min-h-screen items-center justify-center p-4">
-      <div className="absolute right-4 top-4">
-        <ThemeToggle />
-      </div>
-      <Card className="workspace-panel w-full max-w-md border-0 shadow-none">
-        <CardHeader>
-          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">PF</div>
-          <CardTitle>Create a ProjectFlow account</CardTitle>
-          <p className="text-sm text-muted">New accounts receive the Team Member role.</p>
-        </CardHeader>
-        <CardContent>
-          <form className="space-y-3" onSubmit={onSubmit}>
-            <div className="space-y-1">
-              <Label required>Full name</Label>
-              <Input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} required />
-            </div>
-            <div className="space-y-1">
-              <Label required>Email</Label>
-              <Input type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} required />
-            </div>
-            <div className="space-y-1">
-              <Label required>Password</Label>
-              <Input type="password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} required minLength={8} />
-            </div>
-            <div className="space-y-1">
-              <Label>Designation</Label>
-              <Input value={form.designation} onChange={(event) => setForm({ ...form, designation: event.target.value })} />
-            </div>
-            <div className="space-y-1">
-              <Label>Department</Label>
-              <Input value={form.department} onChange={(event) => setForm({ ...form, department: event.target.value })} />
-            </div>
-            {error ? <p className="text-sm text-danger">{error}</p> : null}
-            <Button className="w-full" disabled={loading}>
-              {loading ? "Creating account..." : "Register"}
-            </Button>
-          </form>
-          <p className="mt-4 text-sm text-muted">
-            Already registered?{" "}
-            <Link href="/login" className="font-medium text-primary">
-              Sign in
-            </Link>
-          </p>
-        </CardContent>
-      </Card>
-    </main>
+    <AuthShell title="Create your account" subtitle="Join your Suro Bharati team to track projects, sprints, and tasks.">
+      <form className="flex flex-col gap-3.5" onSubmit={onSubmit}>
+        <div className="flex flex-col gap-1.5">
+          <AuthLabel htmlFor="fullname" required>
+            Full Name
+          </AuthLabel>
+          <div className="relative">
+            <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Input
+              id="fullname"
+              autoComplete="name"
+              value={form.name}
+              onChange={(event) => setForm({ ...form, name: event.target.value })}
+              placeholder="Your full name"
+              required
+              className="h-10 rounded-md pl-9 pr-3 text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <AuthLabel htmlFor="email" required>
+            Work Email
+          </AuthLabel>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              value={form.email}
+              onChange={(event) => setForm({ ...form, email: event.target.value })}
+              placeholder="name@surobharati.org"
+              required
+              className="h-10 rounded-md pl-9 pr-3 text-xs"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <AuthLabel htmlFor="password" required>
+            Password
+          </AuthLabel>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
+            <Input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="new-password"
+              value={form.password}
+              onChange={(event) => setForm({ ...form, password: event.target.value })}
+              placeholder="At least 8 characters"
+              required
+              minLength={8}
+              className="h-10 rounded-md pl-9 pr-10 text-xs"
+            />
+            <button
+              type="button"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted hover:text-foreground"
+              onClick={() => setShowPassword((value) => !value)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+            >
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <AuthLabel htmlFor="designation">Designation</AuthLabel>
+            <Input
+              id="designation"
+              value={form.designation}
+              onChange={(event) => setForm({ ...form, designation: event.target.value })}
+              className="h-10 rounded-md text-xs"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <AuthLabel htmlFor="department">Department</AuthLabel>
+            <Input
+              id="department"
+              value={form.department}
+              onChange={(event) => setForm({ ...form, department: event.target.value })}
+              className="h-10 rounded-md text-xs"
+            />
+          </div>
+        </div>
+
+        {error ? <p className="text-sm text-danger">{error}</p> : null}
+
+        <Button type="submit" className="mt-1 h-10 w-full rounded-md text-xs font-semibold" disabled={loading}>
+          <span>{loading ? "Creating account..." : "Create workspace account"}</span>
+          {!loading ? <ArrowRight className="h-4 w-4" /> : null}
+        </Button>
+      </form>
+    </AuthShell>
   );
 }
