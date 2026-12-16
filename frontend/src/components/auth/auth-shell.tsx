@@ -49,8 +49,7 @@ export function AuthShell({
       </header>
 
       <main className="mx-auto flex w-full max-w-[432px] flex-col gap-4 py-6">
-        <div className="auth-outer rounded-2xl border border-border bg-card/75 p-1.5">
-          <div className="flex flex-col gap-5 rounded-xl border border-border bg-card p-6 sm:p-7">
+        <div className="auth-outer flex flex-col gap-5 rounded-2xl border border-border bg-card p-6 sm:p-7">
             <div className="grid grid-cols-2 gap-1 rounded-lg border border-border/70 bg-secondary p-1">
               <Link
                 href="/login"
@@ -78,7 +77,6 @@ export function AuthShell({
             </div>
 
             {children}
-          </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 text-[11px] text-muted">
