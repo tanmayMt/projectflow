@@ -1,0 +1,731 @@
+# Build ProjectFlow – Enterprise Project & Team Management System
+
+Act as a senior full-stack software engineer, software architect, UI/UX designer and QA engineer.
+
+Develop a complete, production-quality, fully functional Project Management System named **ProjectFlow**, as part of a practical technical assignment for **Suro Bharati Sangeet Kala Kendra**.
+
+The application must be suitable for real organisational use, not just a demonstration or static dashboard.
+
+## 1. Technology Stack
+
+Use the following technologies:
+
+- Frontend: Next.js, TypeScript, React
+- Styling: Tailwind CSS and shadcn/ui
+- Backend: Next.js API Routes with Node.js
+- Database: PostgreSQL using Neon
+- ORM: Prisma
+- Authentication: Auth.js with secure password hashing
+- Validation: Zod
+- Icons: Lucide React
+- Charts: Recharts
+- Drag and drop: dnd-kit
+- Document storage: Supabase Storage
+- Deployment: Vercel
+- Version control: GitHub
+
+Use mutually compatible stable package versions. Maintain a clean, modular and scalable architecture.
+
+## 2. UI/UX Design Requirements
+
+Build a unique, modern, professional, industry-standard SaaS application inspired by the usability of Linear, Asana, ClickUp and Monday.com without directly copying their designs.
+
+Design requirements:
+
+- Professional, minimal and premium appearance.
+- Clean white and neutral backgrounds.
+- Indigo primary accent colour.
+- Consistent typography, spacing and alignment.
+- Collapsible left sidebar.
+- Top navigation with breadcrumbs, global search, notifications and user profile.
+- Consistent 6–8px border radius.
+- Professional data tables and dropdown menus.
+- Responsive desktop, tablet and mobile layouts.
+- Light and dark themes.
+- Skeleton loading states.
+- Meaningful empty states.
+- Toast notifications for actions.
+- Confirmation dialogs for destructive actions.
+- Accessible forms and keyboard navigation.
+- Avoid unnecessary gradients, oversized cards and excessive animations.
+
+Every button, dropdown, filter, form and navigation link must be functional.
+
+## 3. Authentication and User Management
+
+Implement:
+
+- Login and registration.
+- Secure logout.
+- Password hashing.
+- Protected routes.
+- Session management.
+- User profile management.
+- Change password.
+- Admin-controlled user activation and deactivation.
+- Role-based access control enforced on both frontend and backend.
+
+Support three roles:
+
+**Admin**
+- Manage all users and projects.
+- Assign project managers.
+- Manage permissions.
+- Access organisation-wide reports.
+- View activity logs.
+
+**Project Manager**
+- Create and manage projects.
+- Assign tasks to team members.
+- Set deadlines and priorities.
+- Review submitted tasks.
+- Manage project documents and discussions.
+
+**Team Member**
+- View assigned projects and tasks.
+- Update authorised task statuses.
+- Submit progress updates.
+- Participate in discussions.
+- Upload documents.
+- Submit tasks for review.
+
+Publicly registered users must receive the lowest-privilege role by default. Never allow users to assign themselves administrative privileges.
+
+## 4. Main Application Layout
+
+Create a persistent application sidebar with the following navigation:
+
+WORKSPACE
+
+- Dashboard
+- Projects
+- My Tasks
+- Task Board
+- Calendar
+- Team Members
+- Communication
+- Documents
+- Reports
+
+PREFERENCES
+
+- Notifications
+- My Profile
+- Settings
+
+ADMINISTRATION — visible only to authorised administrators
+
+- User Management
+- Activity Logs
+
+Include a workspace name, application logo, sidebar collapse control and user account menu.
+
+## 5. Dashboard
+
+Create a dynamic dashboard displaying real database-driven information.
+
+Summary cards:
+
+- Total Projects
+- Active Projects
+- Total Tasks
+- Completed Tasks
+- Pending Tasks
+- Overdue Tasks
+- Tasks Under Review
+- Team Members
+
+Dashboard visualisations:
+
+- Task status distribution doughnut chart.
+- Weekly task completion bar chart.
+- Project completion progress.
+- Upcoming deadlines.
+- Overdue task list.
+- Recent activity.
+- My assigned tasks.
+- Team workload overview.
+
+Provide project, date range and team member filters where appropriate.
+
+Dashboard metrics must automatically update when users create, update or complete tasks.
+
+Calculate overdue tasks using the actual deadline and current date. Completed tasks must not be counted as currently overdue. Overdue tasks are a subset of pending tasks.
+
+Project completion percentage = completed tasks / total tasks × 100. Handle projects without tasks correctly.
+
+Do not use hardcoded dashboard statistics.
+
+## 6. Project Management
+
+Implement complete project CRUD operations.
+
+Each project must contain:
+
+- Project name
+- Unique project ID
+- Description
+- Project manager
+- Team members
+- Start date
+- End date
+- Priority
+- Project status
+- Progress percentage
+- Created by
+- Created date
+- Updated date
+
+Project statuses:
+
+- Planning
+- In Progress
+- On Hold
+- Completed
+- Cancelled
+
+Project priorities:
+
+- Low
+- Medium
+- High
+- Urgent
+
+Project page features:
+
+- Create new project.
+- Edit project.
+- View project details.
+- Archive project.
+- Delete project with appropriate permissions and confirmation.
+- Add and remove project members.
+- Search, filter and sort projects.
+- Grid and list views.
+
+Inside each project, provide the following tabs:
+
+- Overview
+- Tasks
+- Board
+- Timeline
+- Team
+- Documents
+- Discussions
+- Activity
+
+## 7. Task Management
+
+Develop complete task management functionality.
+
+Each task must contain:
+
+- Unique task ID
+- Task title
+- Description
+- Associated project
+- Assigned team members
+- Created by
+- Start date
+- Due date
+- Priority
+- Status
+- Progress percentage
+- Estimated working hours
+- Actual working hours
+- Subtasks or checklist
+- Attachments
+- Comments
+- Created date
+- Updated date
+- Completed date
+
+Mandatory task statuses:
+
+1. To Do
+2. In Progress
+3. Under Review
+4. Completed
+
+Task priorities:
+
+- Low
+- Medium
+- High
+- Urgent
+
+Implement:
+
+- Create, edit and delete tasks.
+- Assign tasks to one or multiple project members.
+- Reassign tasks.
+- Change task status.
+- Set deadlines and start dates.
+- Manage subtasks.
+- Update task progress.
+- Add comments and attachments.
+- Search and filter tasks.
+- Sort by deadline, priority and status.
+- Display overdue indicators.
+- View task activity history.
+
+Open task details inside a professional side drawer or dedicated details page.
+
+Validate that task deadlines cannot be earlier than their start dates.
+
+## 8. Task Review Workflow
+
+Implement a proper task review process.
+
+Workflow:
+
+To Do → In Progress → Under Review → Completed
+
+When a team member finishes a task:
+
+- Allow them to submit it for review.
+- Notify the project manager.
+- Display the task in Under Review.
+- Allow the project manager to approve the task.
+- Allow the project manager to request changes with feedback.
+- Return rejected tasks to In Progress.
+- Automatically record the completion date after approval.
+- Maintain a complete activity history.
+
+Only authorised managers and administrators can approve tasks.
+
+## 9. Kanban Board
+
+Create an interactive drag-and-drop Kanban board using dnd-kit.
+
+Columns:
+
+- To Do
+- In Progress
+- Under Review
+- Completed
+
+Each task card should display:
+
+- Task ID
+- Task title
+- Priority indicator
+- Assigned member avatars
+- Due date
+- Progress
+- Comment count
+- Attachment count
+- Overdue indicator
+
+Support:
+
+- Drag-and-drop task movement.
+- Database persistence after movement.
+- Permission-based status transitions.
+- Project filters.
+- Assignee filters.
+- Priority filters.
+- Quick task creation.
+- Task details drawer.
+- Responsive horizontal scrolling.
+
+If a status transition fails, restore the previous task position and display an appropriate error message.
+
+## 10. Team Management
+
+Develop a team management module.
+
+Features:
+
+- Add team members.
+- Edit member information.
+- Assign roles.
+- Assign members to projects.
+- Activate or deactivate accounts.
+- View assigned tasks.
+- View completed and pending tasks.
+- View team workload.
+- Search and filter members.
+
+Each member profile must include:
+
+- Full name
+- Email
+- Profile photo
+- Role
+- Designation
+- Department
+- Account status
+- Assigned projects
+- Assigned tasks
+- Joined date
+
+Preserve historical assignments and activity when an account is deactivated.
+
+## 11. Team Communication
+
+Implement real, database-persisted team communication.
+
+Features:
+
+- Project-level discussions.
+- Task-level comments.
+- Replies to comments.
+- Team member mentions.
+- Progress updates.
+- File attachments.
+- Message timestamps.
+- Edit and delete own messages.
+- Notifications for mentions and replies.
+- Unread message indicators.
+
+Use an efficient polling or real-time approach suitable for the chosen deployment architecture.
+
+Communication must be restricted to authorised project members.
+
+Do not build a static chat interface without working backend functionality.
+
+## 12. Progress Updates
+
+Allow team members to submit structured progress updates containing:
+
+- Project
+- Task
+- Current progress percentage
+- Completed work
+- Remaining work
+- Blockers or challenges
+- Next steps
+- Optional attachment
+- Submitted date
+
+Project managers should be able to view progress updates in chronological order and provide feedback.
+
+Maintain historical progress records.
+
+## 13. Document Management
+
+Implement functional project-related document management using Supabase Storage.
+
+Features:
+
+- Upload documents.
+- Drag-and-drop file upload.
+- Download documents.
+- Preview supported files.
+- Rename documents.
+- Delete documents with permission.
+- Organise documents by project and folder.
+- Search and filter documents.
+- Display file type, size, uploader and upload date.
+
+Supported file types:
+
+- PDF
+- DOCX
+- XLSX
+- PPTX
+- PNG
+- JPG
+- TXT
+
+Implement file size limits, MIME type validation, private storage buckets and authenticated signed URLs.
+
+Prevent unauthorised access to documents belonging to other projects.
+
+Store file metadata in PostgreSQL.
+
+## 14. Calendar and Timeline
+
+Create an interactive calendar with:
+
+- Monthly view.
+- Weekly view.
+- Upcoming deadlines.
+- Task start dates.
+- Project deadlines.
+- Priority indicators.
+- Project and assignee filters.
+- Clickable task details.
+
+Create a project timeline displaying task start and end dates, status and completion progress.
+
+Calendar and timeline data must come from the actual task and project database records.
+
+## 15. Notifications
+
+Create a working in-app notification system.
+
+Generate notifications when:
+
+- A task is assigned.
+- A task is reassigned.
+- A task is submitted for review.
+- A task is approved or rejected.
+- A user is mentioned in a comment.
+- A project member uploads a document.
+- An authorised user receives relevant progress feedback.
+
+Implement upcoming deadline and overdue reminders using a suitable scheduled job where available, with a deduplicated fallback check during authenticated application usage.
+
+Include:
+
+- Notification dropdown.
+- Dedicated notifications page.
+- Unread count.
+- Mark as read.
+- Mark all as read.
+- Navigation to related tasks or projects.
+
+## 16. Reports and Analytics
+
+Create a reports page with:
+
+- Project completion report.
+- Task status report.
+- Overdue task report.
+- Team workload report.
+- Member task completion report.
+- Priority distribution.
+- Weekly and monthly task completion trends.
+- Date range filters.
+- Project filters.
+- CSV export.
+
+All reports must be calculated using actual database records and respect user permissions.
+
+## 17. Database Architecture
+
+Design a proper relational Prisma schema with appropriate foreign keys, indexes, constraints and relationships.
+
+Include the necessary models:
+
+- User
+- Account
+- Session
+- Project
+- ProjectMember
+- Task
+- TaskAssignee
+- Subtask
+- TaskComment
+- ProjectDiscussion
+- ProgressUpdate
+- Document
+- DocumentFolder
+- Notification
+- ActivityLog
+
+Use enums for roles, statuses and priorities.
+
+Prevent duplicate project memberships and duplicate task assignments.
+
+Maintain createdAt and updatedAt timestamps.
+
+Use database transactions for operations that require multiple related records to be updated together.
+
+Create Prisma migrations and a database seed script.
+
+## 18. Backend API Architecture
+
+Implement properly structured API endpoints for:
+
+- Authentication
+- Users
+- Projects
+- Project members
+- Tasks
+- Task assignments
+- Task reviews
+- Subtasks
+- Comments
+- Discussions
+- Progress updates
+- Documents
+- Notifications
+- Dashboard statistics
+- Reports
+- Activity logs
+
+Use:
+
+- Appropriate HTTP methods.
+- Correct HTTP status codes.
+- Consistent JSON responses.
+- Zod request validation.
+- Centralised error handling.
+- Pagination where necessary.
+- Server-side permission checks.
+- Database query optimisation.
+
+Keep business logic separate from UI components.
+
+## 19. Security Requirements
+
+Implement:
+
+- Secure password hashing.
+- Authentication middleware.
+- Server-side role-based permissions.
+- Project-level access control.
+- Input validation and sanitisation.
+- Protection against insecure direct object references.
+- Secure file upload validation.
+- Rate limiting for sensitive endpoints.
+- Safe error responses.
+- Environment variable management.
+- Appropriate CSRF protection for the authentication and mutation architecture.
+
+Never expose database credentials, storage service keys or authentication secrets to the client.
+
+Do not commit sensitive environment variables to GitHub.
+
+Create a complete .env.example file containing placeholder values only.
+
+## 20. Activity Logs
+
+Record important actions automatically:
+
+- Project creation and updates.
+- Task creation and assignment.
+- Task status changes.
+- Task review decisions.
+- Progress updates.
+- Document uploads and deletions.
+- Team member changes.
+- Role changes.
+
+Each activity record must include the actor, action, related entity, timestamp and relevant change information.
+
+Display recent activities on the dashboard and inside individual projects.
+
+## 21. Demo Data
+
+Create realistic fictional demo data relevant to Suro Bharati Sangeet Kala Kendra.
+
+Sample projects:
+
+- Annual Cultural Programme 2027
+- Music and Dance Examination Management
+- Student Admission Management
+- Certificate Distribution Programme
+- Cultural Event Registration
+- Website Development and Maintenance
+
+Create:
+
+- One administrator.
+- Two project managers.
+- At least six team members.
+- Six sample projects.
+- At least thirty tasks.
+- Multiple task priorities and statuses.
+- Upcoming and overdue tasks.
+- Sample discussions and progress updates.
+- Sample notifications and activity logs.
+
+Provide separate demo credentials for each role.
+
+Use explicitly fictional users and documents. Keep demo data separate from production data.
+
+## 22. Testing and Quality Assurance
+
+Test the entire application end to end.
+
+Verify:
+
+- User registration and login.
+- Role-based permissions.
+- Project creation and editing.
+- Team member allocation.
+- Task creation and assignment.
+- Task status transitions.
+- Kanban drag-and-drop persistence.
+- Task review and approval.
+- Comments and discussions.
+- Progress updates.
+- Document upload and download.
+- Calendar functionality.
+- Dashboard metric accuracy.
+- Overdue task calculation.
+- Notification functionality.
+- Search and filters.
+- Mobile responsiveness.
+- Unauthorised API access prevention.
+
+Run linting, TypeScript type checking, database validation, automated tests and production build.
+
+Fix all critical errors before considering the application complete.
+
+## 23. Deployment and Documentation
+
+Prepare the application for deployment using:
+
+- GitHub for source code.
+- Neon PostgreSQL for database.
+- Supabase Storage for documents.
+- Vercel for full-stack application hosting.
+
+Create:
+
+- README.md
+- .env.example
+- Database schema documentation
+- Local installation instructions
+- Database migration instructions
+- Seed instructions
+- Demo credentials
+- Deployment instructions
+- Feature documentation
+- User workflow documentation
+- API documentation
+- Testing instructions
+
+Provide clear instructions for configuring any external services requiring manual account setup or credentials.
+
+## 24. Implementation Instructions
+
+Before writing code, inspect the existing project directory and identify whether an application already exists.
+
+If the directory is empty, initialise the application.
+
+If an application already exists, preserve working functionality and avoid unnecessary rewrites.
+
+Implement in the following order:
+
+Phase 1: Application architecture, database and authentication.
+
+Phase 2: User management, projects and team allocation.
+
+Phase 3: Task management, Kanban board and task review workflow.
+
+Phase 4: Communication, progress updates and document management.
+
+Phase 5: Dashboard, calendar, notifications and reporting.
+
+Phase 6: UI/UX refinement, responsive design, testing and deployment preparation.
+
+Prioritise mandatory assignment features before optional enhancements.
+
+Maintain a DEVELOPMENT_PROGRESS.md file containing completed modules, pending modules, known issues and testing results.
+
+Continue implementing actual source code rather than stopping after generating an implementation plan.
+
+## 25. Strict Acceptance Criteria
+
+- No dummy buttons or non-functional features.
+- No hardcoded dashboard statistics.
+- No mock APIs in the completed application.
+- No fake success messages.
+- No broken navigation links.
+- No placeholder pages.
+- No unauthorised project access.
+- No exposed API keys.
+- All important data must persist in the database.
+- All mandatory assignment requirements must be fully functional.
+- The application must be responsive, professional and suitable for a live technical demonstration.
+
+If external credentials are missing, implement the integration, clearly identify the required configuration and do not falsely claim that the integration has been tested.
+
+The final application must be a complete working Project Management System, not just a frontend prototype.
+
+Start implementation now.
