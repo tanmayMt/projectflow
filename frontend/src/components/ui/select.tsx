@@ -11,3 +11,5 @@ export function NativeSelect({ className, ...props }: React.SelectHTMLAttributes
     />
   );
 }
+
+export const Dropdown = NativeSelect;

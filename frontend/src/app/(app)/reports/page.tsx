@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/select";
+import { DatePicker } from "@/components/ui/date-picker";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
@@ -60,16 +60,15 @@ export default function ReportsPage() {
     <div className="space-y-4">
       <PageHeader title="Reports" actions={<Button onClick={() => void exportCsv()}>Export CSV</Button>} />
       <FilterBar>
-        <NativeSelect className="w-48" value={filters.projectId} onChange={(event) => setFilters({ ...filters, projectId: event.target.value })}>
-          <option value="">All projects</option>
-          {projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </NativeSelect>
-        <Input className="w-40" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-        <Input className="w-40" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
+        <SearchableSelect
+          className="w-full sm:w-56"
+          value={filters.projectId}
+          onChange={(projectId) => setFilters({ ...filters, projectId })}
+          placeholder="All projects"
+          options={projects.map((project) => ({ value: project.id, label: project.name }))}
+        />
+        <DatePicker className="w-full sm:w-40" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} aria-label="From date" />
+        <DatePicker className="w-full sm:w-40" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} aria-label="To date" />
       </FilterBar>
       <Suspense fallback={<Skeleton className="h-64 w-full" />}>
         <ReportCharts data={data} />

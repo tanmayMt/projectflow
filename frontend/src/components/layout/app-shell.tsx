@@ -9,7 +9,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { logout } = useAuth();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 1440);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
@@ -18,6 +18,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     await logout();
     router.replace("/login");
   }
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 1439px)");
+    const sync = () => setCollapsed(media.matches);
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
 
   useEffect(() => {
     const main = mainRef.current;
@@ -52,7 +59,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <Header onMenu={() => setMobileOpen(true)} onLogout={() => void handleLogout()} />
-          <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-6">
+          <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 lg:p-5 xl:p-6">
             {children}
           </main>
         </div>

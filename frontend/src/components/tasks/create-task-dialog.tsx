@@ -3,6 +3,8 @@ import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -107,22 +109,21 @@ export function CreateTaskDialog({
           </div>
           <div className="space-y-1">
             <Label required>Project</Label>
-            <NativeSelect value={form.projectId} onChange={(event) => setForm({ ...form, projectId: event.target.value, assigneeIds: [] })}>
-              {projects.map((project) => (
-                <option key={project.id} value={project.id}>
-                  {project.name}
-                </option>
-              ))}
-            </NativeSelect>
+            <SearchableSelect
+              value={form.projectId}
+              onChange={(projectId) => setForm({ ...form, projectId, assigneeIds: [] })}
+              placeholder="Select project"
+              options={projects.map((project) => ({ value: project.id, label: project.name }))}
+            />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1">
               <Label>Start date</Label>
-              <Input type="date" value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} />
+              <DatePicker value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} />
             </div>
             <div className="space-y-1">
               <Label>Deadline</Label>
-              <Input type="date" value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />
+              <DatePicker value={form.dueDate} onChange={(event) => setForm({ ...form, dueDate: event.target.value })} />
             </div>
           </div>
           <div className="space-y-1">

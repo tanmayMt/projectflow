@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { NativeSelect } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { Button } from "@/components/ui/button";
@@ -69,22 +70,20 @@ export default function BoardPage() {
         }
       />
       <FilterBar>
-        <NativeSelect className="w-full sm:w-48" value={projectId} onChange={(event) => setProjectId(event.target.value)}>
-          <option value="">All projects</option>
-          {projects.map((project) => (
-            <option key={project.id} value={project.id}>
-              {project.name}
-            </option>
-          ))}
-        </NativeSelect>
-        <NativeSelect className="w-full sm:w-44" value={assigneeId} onChange={(event) => setAssigneeId(event.target.value)}>
-          <option value="">All assignees</option>
-          {members.map((member) => (
-            <option key={member.id} value={member.id}>
-              {member.name}
-            </option>
-          ))}
-        </NativeSelect>
+        <SearchableSelect
+          className="w-full sm:w-56"
+          value={projectId}
+          onChange={setProjectId}
+          placeholder="All projects"
+          options={projects.map((project) => ({ value: project.id, label: project.name }))}
+        />
+        <SearchableSelect
+          className="w-full sm:w-52"
+          value={assigneeId}
+          onChange={setAssigneeId}
+          placeholder="All assignees"
+          options={members.map((member) => ({ value: member.id, label: member.name }))}
+        />
         <NativeSelect className="w-full sm:w-36" value={priority} onChange={(event) => setPriority(event.target.value)}>
           <option value="">All priorities</option>
           {["LOW", "MEDIUM", "HIGH", "URGENT"].map((item) => (

@@ -3,6 +3,7 @@ import { MessageSquare, Paperclip } from "lucide-react";
 import { PriorityBadge } from "@/components/ui/priority-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { AvatarGroup } from "@/components/ui/avatar-group";
+import { NativeSelect } from "@/components/ui/select";
 import { formatDate } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +13,8 @@ export type TaskCardData = {
   title: string;
   description?: string;
   priority: string;
+  status?: string;
+  startDate?: string | null;
   dueDate?: string | null;
   progress?: number;
   overdue?: boolean;
@@ -19,7 +22,17 @@ export type TaskCardData = {
   _count?: { comments?: number; attachments?: number };
 };
 
-export const TaskCard = memo(function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOpen: () => void; className?: string }) {
+export const TaskCard = memo(function TaskCard({
+  task,
+  onOpen,
+  onStatusChange,
+  className,
+}: {
+  task: TaskCardData;
+  onOpen: () => void;
+  onStatusChange?: (status: string) => void;
+  className?: string;
+}) {
   return (
     <div
       role="button"
@@ -37,17 +50,19 @@ export const TaskCard = memo(function TaskCard({ task, onOpen, className }: { ta
         <PriorityBadge priority={task.priority} />
         {task.overdue ? <span className="text-[11px] font-medium text-danger">Overdue</span> : null}
       </div>
-      <p className="mt-2 text-sm font-medium">{task.title}</p>
+      <div className="mt-2">
+        <AvatarGroup names={(task.assignees ?? []).map((item) => item.user.name)} />
+      </div>
+      <p className="mt-2 text-[15px] font-semibold leading-5">{task.title}</p>
       {task.description ? <p className="mt-1 line-clamp-2 text-[12px] text-muted">{task.description}</p> : null}
+      <p className="mt-2 text-[12px] text-muted">
+        {formatDate(task.startDate)} – {formatDate(task.dueDate)}
+      </p>
       {typeof task.progress === "number" ? (
         <div className="mt-2">
           <ProgressBar value={task.progress} />
         </div>
       ) : null}
-      <div className="mt-3 flex items-center justify-between gap-2 text-[12px] text-muted">
-        <AvatarGroup names={(task.assignees ?? []).map((item) => item.user.name)} />
-        <span>{formatDate(task.dueDate)}</span>
-      </div>
       <div className="mt-2 flex items-center gap-3 text-[12px] text-muted">
         <span className="inline-flex items-center gap-1">
           <MessageSquare className="h-3.5 w-3.5" />
@@ -58,6 +73,16 @@ export const TaskCard = memo(function TaskCard({ task, onOpen, className }: { ta
           {task._count?.attachments ?? 0}
         </span>
       </div>
+      {onStatusChange && task.status ? (
+        <div className="mt-2" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+          <NativeSelect aria-label={`Change status for ${task.title}`} value={task.status} onChange={(event) => onStatusChange(event.target.value)}>
+            <option value="TODO">To Do</option>
+            <option value="IN_PROGRESS">In Progress</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="COMPLETED">Completed</option>
+          </NativeSelect>
+        </div>
+      ) : null}
     </div>
   );
 });

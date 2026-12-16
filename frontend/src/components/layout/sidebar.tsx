@@ -83,8 +83,8 @@ export function Sidebar({
   };
 
   return (
-    <aside className={cn("flex h-screen flex-col border-r border-border bg-sidebar", collapsed ? "w-16" : "w-60")}>
-      <div className={cn("flex h-[60px] items-center gap-2 border-b border-border px-3", collapsed && "justify-center px-2")}>
+    <aside className={cn("flex h-screen flex-col border-r border-border bg-sidebar", collapsed ? "w-16" : "w-[232px]")}>
+      <div className={cn("flex h-14 items-center gap-2 border-b border-border px-3", collapsed && "justify-center px-2")}>
         <Link href="/dashboard" className="flex items-center gap-2" onClick={onNavigate}>
           <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-primary text-[11px] font-semibold text-white">PF</span>
           {!collapsed ? (

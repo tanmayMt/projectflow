@@ -1,7 +1,6 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import cookieParser from "cookie-parser";
 import compression from "compression";
 import { rateLimit } from "express-rate-limit";
 import { env } from "./config/env";
@@ -35,7 +34,6 @@ export function createApp() {
   app.use(compression({ threshold: 1024 }));
   app.use(express.json({ limit: "2mb" }));
   app.use(express.urlencoded({ extended: true }));
-  app.use(cookieParser());
   app.use((req, res, next) => {
     if (req.path.startsWith("/api/")) {
       res.setHeader("Cache-Control", "private, no-store");

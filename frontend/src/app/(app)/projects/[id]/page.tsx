@@ -14,7 +14,9 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { DataTable } from "@/components/ui/data-table";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PromptDialog } from "@/components/ui/prompt-dialog";
-import { Avatar } from "@/components/ui/avatar-group";
+import { Avatar, AvatarGroup } from "@/components/ui/avatar-group";
+import { FilterBar } from "@/components/ui/filter-bar";
+import { SearchInput } from "@/components/ui/search-input";
 import { TaskBoard } from "@/components/tasks/task-board";
 import { CreateTaskDialog } from "@/components/tasks/create-task-dialog";
 import { useApi } from "@/hooks/use-api";
@@ -54,6 +56,7 @@ function ProjectDetailPageInner() {
   const [createOpen, setCreateOpen] = useState(false);
   const [feedbackTarget, setFeedbackTarget] = useState<string | null>(null);
   const [progressForm, setProgressForm] = useState({ progress: 0, completedWork: "", remainingWork: "", blockers: "", nextSteps: "", taskId: "" });
+  const [taskQuery, setTaskQuery] = useState("");
 
   const needsTasks = tab === "overview" || tab === "list" || tab === "board";
   const taskKey = ["tasks", "project", id] as const;
@@ -68,6 +71,9 @@ function ProjectDetailPageInner() {
 
   const project = projectQuery.data;
   const tasks = tasksQuery.data ?? [];
+  const visibleTasks = taskQuery.trim()
+    ? tasks.filter((task) => `${task.taskCode} ${task.title}`.toLowerCase().includes(taskQuery.trim().toLowerCase()))
+    : tasks;
   const activity = activityQuery.data ?? [];
   const discussions: any[] = discussionsQuery.data?.messages ?? [];
   const documents = documentsQuery.data ?? [];
@@ -127,7 +133,10 @@ function ProjectDetailPageInner() {
       <div className="flex flex-wrap gap-3 text-[13px] text-muted">
         <StatusBadge status={project.status} />
         <PriorityBadge priority={project.priority} />
-        <span>Manager: {project.manager.name}</span>
+        <span className="inline-flex items-center gap-2">
+          Manager: {project.manager.name}
+        </span>
+        <AvatarGroup names={(project.members ?? []).map((member: any) => member.user.name)} limit={4} />
         <span>
           {formatDate(project.startDate)} – {formatDate(project.endDate)}
         </span>
@@ -222,9 +231,12 @@ function ProjectDetailPageInner() {
 
       {tab === "list" && (
         <div className="space-y-3">
-          {canManage ? <Button onClick={() => setCreateOpen(true)}>Create task</Button> : null}
+          <FilterBar>
+            <SearchInput value={taskQuery} onChange={setTaskQuery} placeholder="Search tasks" />
+            {canManage ? <Button onClick={() => setCreateOpen(true)}>Add task</Button> : null}
+          </FilterBar>
           <DataTable
-            rows={tasks}
+            rows={visibleTasks}
             emptyTitle="No tasks"
             emptyDescription="Create the first task for this project."
             onRowClick={(row) => setTaskId(row.id)}
@@ -240,15 +252,22 @@ function ProjectDetailPageInner() {
       )}
 
       {tab === "board" && (
+        <div className="space-y-3">
+        <FilterBar>
+          <SearchInput value={taskQuery} onChange={setTaskQuery} placeholder="Search tasks" />
+          {canManage ? <Button onClick={() => setCreateOpen(true)}>Add task</Button> : null}
+        </FilterBar>
         <TaskBoard
           tasks={tasks}
           setTasks={setTasks}
           projects={projectOption}
           canCreate={canManage}
           defaultProjectId={project.id}
+          query={taskQuery}
           onOpen={setTaskId}
           onReload={load}
         />
+        </div>
       )}
 
       {tab === "timeline" && (

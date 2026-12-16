@@ -3,7 +3,7 @@ import { AlertTriangle, CheckCircle2, ClipboardList, FolderKanban, ListTodo } fr
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilterBar } from "@/components/ui/filter-bar";
 import { MetricCard } from "@/components/ui/metric-card";
@@ -50,7 +50,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Dashboard" description="Operational view for Suro Bharati Sangeet Kala Kendra." />
+      <PageHeader title="Dashboard" />
       <FilterBar>
         <NativeSelect className="w-full sm:w-44" value={filters.projectId} onChange={(event) => setFilters({ ...filters, projectId: event.target.value })}>
           <option value="">All projects</option>
@@ -68,8 +68,8 @@ export default function DashboardPage() {
             </option>
           ))}
         </NativeSelect>
-        <Input className="w-full sm:w-40" type="date" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} />
-        <Input className="w-full sm:w-40" type="date" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} />
+        <DatePicker className="w-full sm:w-40" value={filters.from} onChange={(event) => setFilters({ ...filters, from: event.target.value })} aria-label="From date" />
+        <DatePicker className="w-full sm:w-40" value={filters.to} onChange={(event) => setFilters({ ...filters, to: event.target.value })} aria-label="To date" />
       </FilterBar>
       {dashboardQuery.isFetching ? <p className="text-[12px] text-muted">Updating dashboard…</p> : null}
       {dashboardQuery.isError ? <p className="text-sm text-danger">Dashboard could not be refreshed. Showing the last loaded data.</p> : null}

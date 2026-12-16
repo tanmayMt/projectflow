@@ -68,16 +68,9 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000). The API listens on [http://localhost:4000](http://localhost:4000).
 
-## Demo credentials
+## Demo accounts
 
-These accounts are fictional and marked as demo data.
-
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | admin@projectflow.demo | Admin@123 |
-| Project Manager | ananya.pm@projectflow.demo | Manager@123 |
-| Project Manager | rahul.pm@projectflow.demo | Manager@123 |
-| Team Member | kavya.member@projectflow.demo | Member@123 |
+`npm run db:seed` creates fictional demo accounts for administrators, project managers and team members. Sign-in passwords are not listed in the interface or this README. Change those accounts before any shared deployment.
 
 Public registration always creates a Team Member. Users cannot assign themselves administrator privileges.
 
@@ -112,7 +105,7 @@ This repository keeps backend and frontend separate:
 
 - Deploy `frontend` as a static Vite build.
 - Deploy `backend` to a Node host.
-- Set `NEXT_PUBLIC_API_URL` or `VITE_API_URL` on the frontend to the backend URL.
+- Set `VITE_API_URL` on the frontend to the backend URL.
 - Set `FRONTEND_URL` on the backend to the frontend origin.
 
 ## Testing

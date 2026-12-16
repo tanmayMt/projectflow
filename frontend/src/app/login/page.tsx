@@ -9,8 +9,8 @@ import { useAuth } from "@/lib/auth";
 export default function LoginPage() {
   const router = useRouter();
   const { login } = useAuth();
-  const [email, setEmail] = useState("admin@projectflow.demo");
-  const [password, setPassword] = useState("Admin@123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -61,11 +61,6 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
-          <div className="mt-4 rounded-[6px] bg-secondary p-3 text-[12px] text-muted">
-            <p>Admin: admin@projectflow.demo / Admin@123</p>
-            <p>Manager: ananya.pm@projectflow.demo / Manager@123</p>
-            <p>Member: kavya.member@projectflow.demo / Member@123</p>
-          </div>
         </CardContent>
       </Card>
     </main>

@@ -6,7 +6,7 @@
   --background: #ffffff;
   --foreground: #111827;
   --card: #ffffff;
-  --muted: #5b6472;
+  --muted: #6b7280;
   --border: #e5e7eb;
   --primary: #2563eb;
   --primary-hover: #1d4ed8;
@@ -95,12 +95,17 @@ body {
   }
 }
 
-@media (pointer: coarse) {
+@media (max-width: 767px), (pointer: coarse) {
   button,
-  [role="button"],
+  a[href],
   select,
   input,
   textarea {
-    min-height: 40px;
+    min-height: 44px;
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    min-height: 16px;
   }
 }

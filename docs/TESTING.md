@@ -17,7 +17,7 @@ npm run build
 ## Manual demonstration script
 
 1. Register a new user and confirm the account is a Team Member.
-2. Sign in as admin, manager and member using the demo credentials.
+2. Sign in as admin, manager and member using the seeded demo accounts.
 3. Create and edit a project, then add and remove a member.
 4. Create a task, assign it, and confirm the member can see it.
 5. Drag the task on the board and refresh to confirm persistence.

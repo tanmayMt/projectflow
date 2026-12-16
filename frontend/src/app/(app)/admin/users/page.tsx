@@ -21,7 +21,7 @@ export default function AdminUsersPage() {
   const users = usersQuery.data ?? [];
   const loading = usersQuery.isLoading && !usersQuery.data;
   const [creating, setCreating] = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", password: "Member@123", role: "TEAM_MEMBER", designation: "", department: "" });
+  const [form, setForm] = useState({ name: "", email: "", password: "", role: "TEAM_MEMBER", designation: "", department: "" });
 
   useEffect(() => {
     if (data?.user?.role && data.user.role !== "ADMIN") router.replace("/dashboard");
@@ -37,7 +37,7 @@ export default function AdminUsersPage() {
     try {
       await request("/api/users", { method: "POST", body: JSON.stringify(form) });
       toast.success("User created");
-      setForm({ name: "", email: "", password: "Member@123", role: "TEAM_MEMBER", designation: "", department: "" });
+      setForm({ name: "", email: "", password: "", role: "TEAM_MEMBER", designation: "", department: "" });
       await load();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Could not create user");

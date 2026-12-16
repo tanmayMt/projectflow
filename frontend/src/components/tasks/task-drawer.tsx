@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
@@ -103,7 +104,7 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
       <button className="flex-1" onClick={onClose} aria-label="Close task details" />
-      <aside className="flex h-full w-full max-w-[520px] flex-col overflow-hidden border-l border-border bg-background">
+      <aside className="flex h-full w-full flex-col overflow-hidden border-l border-border bg-background md:w-[520px] md:max-w-[560px]">
         {!task ? (
           <p className="p-5 text-sm text-muted">Loading task...</p>
         ) : (
@@ -155,11 +156,11 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
                 </div>
                 <div className="space-y-1">
                   <Label>Start date</Label>
-                  <Input type="date" value={task.startDate ? task.startDate.slice(0, 10) : ""} onChange={(event) => setTask({ ...task, startDate: event.target.value })} />
+                  <DatePicker value={task.startDate ? task.startDate.slice(0, 10) : ""} onChange={(event) => setTask({ ...task, startDate: event.target.value })} />
                 </div>
                 <div className="space-y-1">
                   <Label>Deadline</Label>
-                  <Input type="date" value={task.dueDate ? task.dueDate.slice(0, 10) : ""} onChange={(event) => setTask({ ...task, dueDate: event.target.value })} />
+                  <DatePicker value={task.dueDate ? task.dueDate.slice(0, 10) : ""} onChange={(event) => setTask({ ...task, dueDate: event.target.value })} />
                 </div>
                 <div className="space-y-1">
                   <Label>Progress</Label>
@@ -391,3 +392,5 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
     </div>
   );
 }
+
+export { TaskDrawer as TaskDetailsDrawer };

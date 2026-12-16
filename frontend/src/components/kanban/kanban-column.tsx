@@ -31,7 +31,7 @@ export function KanbanColumn({
   return (
     <section
       ref={setNodeRef}
-      className={cn("flex min-h-[28rem] w-[280px] shrink-0 flex-col rounded-lg border border-border bg-secondary p-3", isOver && "ring-2 ring-primary/40")}
+      className={cn("flex min-h-[28rem] w-[260px] shrink-0 flex-col rounded-lg border border-border bg-secondary p-3 xl:w-auto xl:min-w-0 xl:flex-1", isOver && "ring-2 ring-primary/40")}
     >
       <header className="mb-3 flex items-center gap-2">
         <span className={cn("h-2 w-2 rounded-full", dots[id] ?? "bg-muted")} />

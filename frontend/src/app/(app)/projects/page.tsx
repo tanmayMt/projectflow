@@ -4,6 +4,8 @@ import { toast } from "sonner";
 import { Link } from "@/lib/router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -119,22 +121,21 @@ export default function ProjectsPage() {
                   </div>
                   <div className="space-y-1">
                     <Label required>Manager</Label>
-                    <NativeSelect value={form.managerId || user?.id || ""} onChange={(event) => setForm({ ...form, managerId: event.target.value })}>
-                      {managers.map((manager) => (
-                        <option key={manager.id} value={manager.id}>
-                          {manager.name}
-                        </option>
-                      ))}
-                    </NativeSelect>
+                    <SearchableSelect
+                      value={form.managerId || user?.id || ""}
+                      onChange={(managerId) => setForm({ ...form, managerId })}
+                      placeholder="Select manager"
+                      options={managers.map((manager) => ({ value: manager.id, label: manager.name }))}
+                    />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
                       <Label required>Start date</Label>
-                      <Input type="date" value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} required />
+                      <DatePicker value={form.startDate} onChange={(event) => setForm({ ...form, startDate: event.target.value })} required />
                     </div>
                     <div className="space-y-1">
                       <Label required>End date</Label>
-                      <Input type="date" value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} required />
+                      <DatePicker value={form.endDate} onChange={(event) => setForm({ ...form, endDate: event.target.value })} required />
                     </div>
                   </div>
                   <div className="space-y-1">

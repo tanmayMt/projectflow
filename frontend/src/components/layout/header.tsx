@@ -52,7 +52,7 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-[60px] items-center gap-2 border-b border-border bg-background px-3 sm:gap-3 sm:px-4">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-3 sm:gap-3 sm:px-4">
       <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={onMenu} aria-label="Open menu">
         <Menu className="h-4 w-4" />
       </Button>

@@ -10,3 +10,7 @@ backend/data
 *.log
 .DS_Store
 coverage
+.next
+*.tsbuildinfo
+lighthouse-*.json
+useridpassword

@@ -1,6 +1,6 @@
 import axios, { AxiosError, type AxiosRequestConfig } from "axios";
 
-export const API_URL = import.meta.env.NEXT_PUBLIC_API_URL ?? import.meta.env.VITE_API_URL ?? "http://localhost:4000";
+export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:4000";
 
 const client = axios.create({
   baseURL: API_URL,
