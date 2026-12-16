@@ -25,7 +25,7 @@ export function AssigneeSelect({
   }
 
   return (
-    <div className="space-y-2 rounded-[6px] border border-border p-2">
+    <div className="space-y-2 rounded-lg border border-border bg-card p-2">
       <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search members" aria-label="Search members" />
       <div className="max-h-40 space-y-1 overflow-y-auto">
       {members.length === 0 ? <p className="text-[13px] text-muted">No project members available.</p> : null}

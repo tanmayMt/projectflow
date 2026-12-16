@@ -104,7 +104,7 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/30">
       <button className="flex-1" onClick={onClose} aria-label="Close task details" />
-      <aside className="flex h-full w-full flex-col overflow-hidden border-l border-border bg-background md:w-[520px] md:max-w-[560px]">
+      <aside className="flex h-full w-full flex-col overflow-hidden border-l border-border bg-card md:w-[520px] md:max-w-[560px]">
         {!task ? (
           <p className="p-5 text-sm text-muted">Loading task...</p>
         ) : (
@@ -259,7 +259,7 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
                 <h3 className="mb-2 text-sm font-semibold">Attachments</h3>
                 <div className="space-y-2">
                   {(task.attachments ?? []).map((file) => (
-                    <div key={file.id} className="flex items-center justify-between rounded-[6px] border border-border px-3 py-2 text-sm">
+                    <div key={file.id} className="flex items-center justify-between rounded-lg border border-border px-3 py-2 text-sm">
                       <span>
                         {file.fileName} · {formatBytes(file.size)}
                       </span>

@@ -20,6 +20,7 @@ function resolveTheme(theme: Theme) {
 function applyTheme(theme: Theme) {
   const resolved = resolveTheme(theme);
   document.documentElement.classList.toggle("dark", resolved === "dark");
+  document.documentElement.style.colorScheme = resolved;
 }
 
 export function ThemeProvider({

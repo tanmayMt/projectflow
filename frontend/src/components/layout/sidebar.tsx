@@ -13,6 +13,8 @@ import {
   Users,
   ChevronsLeft,
   ChevronsRight,
+  ChevronsUpDown,
+  X,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/lib/router";
 import { useSession } from "@/lib/auth";
@@ -46,6 +48,7 @@ export function Sidebar({
   navQuery,
   onNavQuery,
   onNavigate,
+  onClose,
   onLogout,
 }: {
   collapsed: boolean;
@@ -53,6 +56,7 @@ export function Sidebar({
   navQuery: string;
   onNavQuery: (value: string) => void;
   onNavigate?: () => void;
+  onClose?: () => void;
   onLogout: () => void;
 }) {
   const pathname = usePathname();
@@ -71,30 +75,34 @@ export function Sidebar({
         onClick={onNavigate}
         title={label}
         className={cn(
-          "flex items-center gap-2 rounded-[6px] px-2 py-1.5 text-[13px] text-muted hover:bg-card hover:text-foreground",
-          active && "bg-card font-medium text-foreground",
+          "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-card/60 hover:text-foreground",
+          active && "border border-border/80 bg-card text-foreground shadow-[var(--shadow-card)]",
           collapsed && "justify-center px-0",
         )}
       >
-        <Icon className="h-4 w-4 shrink-0" />
+        <Icon className={cn("h-[17px] w-[17px] shrink-0", active && "text-primary")} />
         {!collapsed ? <span>{label}</span> : null}
       </Link>
     );
   };
 
   return (
-    <aside className={cn("flex h-screen flex-col border-r border-border bg-sidebar", collapsed ? "w-16" : "w-[232px]")}>
-      <div className={cn("flex h-14 items-center gap-2 border-b border-border px-3", collapsed && "justify-center px-2")}>
-        <Link href="/dashboard" className="flex items-center gap-2" onClick={onNavigate}>
-          <span className="flex h-7 w-7 items-center justify-center rounded-[6px] bg-primary text-[11px] font-semibold text-white">PF</span>
+    <aside className={cn("flex h-screen flex-col bg-sidebar p-3", collapsed ? "w-16" : "w-[220px]")}>
+      <div className={cn("flex items-center gap-2 px-2 pt-1", collapsed && "justify-center px-0")}>
+        <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onNavigate}>
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-[var(--shadow-card)]">PF</span>
           {!collapsed ? (
-            <span>
-              <span className="block text-sm font-semibold leading-none">ProjectFlow</span>
-              <span className="mt-1 block text-[11px] text-muted">Suro Bharati</span>
+            <span className="flex flex-col">
+              <span className="text-sm font-semibold leading-tight">ProjectFlow</span>
+              <span className="text-[11px] leading-tight text-muted">Suro Bharati</span>
             </span>
           ) : null}
         </Link>
-        {!collapsed ? (
+        {onClose ? (
+          <Button type="button" variant="ghost" size="icon" className="ml-auto lg:hidden" onClick={onClose} aria-label="Close navigation">
+            <X className="h-4 w-4" />
+          </Button>
+        ) : !collapsed ? (
           <Button type="button" variant="ghost" size="icon" className="ml-auto hidden lg:inline-flex" onClick={onToggle} aria-label="Collapse sidebar">
             <ChevronsLeft className="h-4 w-4" />
           </Button>
@@ -105,44 +113,53 @@ export function Sidebar({
         )}
       </div>
       {!collapsed ? (
-        <div className="px-3 py-3">
+        <div className="px-1 pt-4">
           <SearchInput value={navQuery} onChange={onNavQuery} placeholder="Search navigation" />
         </div>
       ) : null}
-      <nav className="flex-1 space-y-4 overflow-y-auto px-2 pb-3">
-        <div className="space-y-0.5">
-          {!collapsed ? <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted">Workspace</p> : null}
+      <nav className="mt-4 flex-1 space-y-4 overflow-y-auto px-0.5 pb-3">
+        <div className="space-y-1">
+          {!collapsed ? <p className="px-2.5 pb-0.5 text-[11px] font-medium text-muted">General</p> : null}
           {filterItems(workspace).map((item) => (
             <NavLink key={item.href} {...item} />
           ))}
         </div>
         {data?.user?.role === "ADMIN" ? (
-          <div className="space-y-0.5">
-            {!collapsed ? <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted">Administration</p> : null}
+          <div className="space-y-1">
+            {!collapsed ? <p className="px-2.5 pb-0.5 text-[11px] font-medium text-muted">Administration</p> : null}
             {filterItems(administration).map((item) => (
               <NavLink key={item.href} {...item} />
             ))}
           </div>
         ) : null}
-        <div className="space-y-0.5">
-          {!collapsed ? <p className="px-2 pb-1 text-[11px] font-medium uppercase tracking-wide text-muted">Preferences</p> : null}
+        <div className="space-y-1">
+          {!collapsed ? <p className="px-2.5 pb-0.5 text-[11px] font-medium text-muted">Preferences</p> : null}
           <NavLink href="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <div className={cn("border-t border-border p-2", collapsed && "flex flex-col items-center")}>
+      <div className={cn("border-t border-border pt-3", collapsed && "flex flex-col items-center")}>
         <div className={cn("mb-2 flex", collapsed ? "justify-center" : "justify-start px-1")}>
           <ThemeToggle />
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button type="button" className={cn("flex w-full items-center gap-2 rounded-[6px] px-2 py-1.5 text-left hover:bg-card", collapsed && "justify-center px-0")}>
-              <Avatar name={data?.user?.name} />
-              {!collapsed ? (
-                <span className="min-w-0">
-                  <span className="block truncate text-[13px] font-medium">{data?.user?.name}</span>
-                  <span className="block truncate text-[11px] text-muted">{roleLabel(data?.user?.role)}</span>
-                </span>
-              ) : null}
+            <button
+              type="button"
+              className={cn(
+                "flex w-full items-center justify-between gap-2 rounded-lg border border-border bg-card px-2.5 py-2 text-left shadow-[var(--shadow-card)]",
+                collapsed && "justify-center px-0",
+              )}
+            >
+              <span className="flex min-w-0 items-center gap-2">
+                <Avatar name={data?.user?.name} />
+                {!collapsed ? (
+                  <span className="min-w-0">
+                    <span className="block truncate text-xs font-semibold">{data?.user?.name}</span>
+                    <span className="block truncate text-[10px] uppercase text-muted">{roleLabel(data?.user?.role)}</span>
+                  </span>
+                ) : null}
+              </span>
+              {!collapsed ? <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-muted" /> : null}
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-44">

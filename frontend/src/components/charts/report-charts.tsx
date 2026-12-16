@@ -16,7 +16,7 @@ export default function ReportCharts({ data }: { data: any }) {
                 <XAxis dataKey="status" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#2563EB" radius={4} />
+                <Bar dataKey="count" fill="var(--primary)" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -32,7 +32,7 @@ export default function ReportCharts({ data }: { data: any }) {
                 <XAxis dataKey="priority" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#D97706" radius={4} />
+                <Bar dataKey="count" fill="var(--warning-dot)" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
@@ -49,7 +49,7 @@ export default function ReportCharts({ data }: { data: any }) {
                 <XAxis dataKey="label" hide />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="completed" fill="#2563EB" radius={4} />
+                <Bar dataKey="completed" fill="var(--primary)" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -59,7 +59,7 @@ export default function ReportCharts({ data }: { data: any }) {
                 <XAxis dataKey="label" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} />
                 <Tooltip />
-                <Bar dataKey="completed" fill="#16A34A" radius={4} />
+                <Bar dataKey="completed" fill="var(--success-dot)" radius={4} />
               </BarChart>
             </ResponsiveContainer>
           </div>

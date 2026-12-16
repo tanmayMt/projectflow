@@ -5,10 +5,10 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { cn } from "@/lib/utils";
 
 const dots: Record<string, string> = {
-  TODO: "bg-[#9CA3AF]",
+  TODO: "bg-[var(--chart-todo)]",
   IN_PROGRESS: "bg-primary",
-  UNDER_REVIEW: "bg-[#7C3AED]",
-  COMPLETED: "bg-success",
+  UNDER_REVIEW: "bg-[var(--chart-review)]",
+  COMPLETED: "bg-[var(--success-dot)]",
 };
 
 export function KanbanColumn({
@@ -31,7 +31,7 @@ export function KanbanColumn({
   return (
     <section
       ref={setNodeRef}
-      className={cn("flex min-h-[28rem] w-[260px] shrink-0 flex-col rounded-lg border border-border bg-secondary p-3 xl:w-auto xl:min-w-0 xl:flex-1", isOver && "ring-2 ring-primary/40")}
+      className={cn("flex min-h-[28rem] w-[260px] shrink-0 flex-col rounded-xl border border-border bg-secondary p-3 xl:w-auto xl:min-w-0 xl:flex-1", isOver && "ring-2 ring-primary/40")}
     >
       <header className="mb-3 flex items-center gap-2">
         <span className={cn("h-2 w-2 rounded-full", dots[id] ?? "bg-muted")} />

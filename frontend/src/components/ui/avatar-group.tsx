@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Avatar({ name, className }: { name?: string; className?: string }) {
   return (
-    <span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-full border border-card bg-secondary text-[10px] font-semibold text-foreground", className)}>
+    <span className={cn("inline-flex h-7 w-7 items-center justify-center rounded-full bg-[#FFF7ED] text-[10px] font-semibold text-[#9A3412] dark:bg-[#3A2418] dark:text-[#FDBA74]", className)}>
       {initials(name)}
     </span>
   );

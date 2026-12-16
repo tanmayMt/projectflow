@@ -44,7 +44,7 @@ export const TaskCard = memo(function TaskCard({
           onOpen();
         }
       }}
-      className={cn("task-card w-full cursor-pointer rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40", className)}
+      className={cn("task-card w-full cursor-pointer rounded-xl border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] hover:border-primary/40", className)}
     >
       <div className="flex items-start justify-between gap-2">
         <PriorityBadge priority={task.priority} />

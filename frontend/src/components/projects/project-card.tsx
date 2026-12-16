@@ -32,7 +32,7 @@ export const ProjectCard = memo(function ProjectCard({ project }: { project: Pro
   const completed = project.completedTasks ?? Math.round((project.progress / 100) * total);
 
   return (
-    <Card className="flex h-full flex-col p-4">
+    <Card className="wash-sky flex h-full flex-col p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-[12px] text-muted">{project.projectCode}</p>

@@ -46,23 +46,23 @@ export const statusLabel: Record<string, string> = {
 };
 
 export const statusClass: Record<string, string> = {
-  TODO: "bg-[#F3F4F6] text-[#374151] dark:bg-[#1F2937] dark:text-[#E5E7EB]",
-  IN_PROGRESS: "bg-[#DBEAFE] text-[#1D4ED8] dark:bg-[#1E3A8A] dark:text-[#DBEAFE]",
-  UNDER_REVIEW: "bg-[#F3E8FF] text-[#7E22CE] dark:bg-[#581C87] dark:text-[#F3E8FF]",
-  COMPLETED: "bg-[#DCFCE7] text-[#166534] dark:bg-[#14532D] dark:text-[#DCFCE7]",
-  PLANNING: "bg-[#F3F4F6] text-[#374151] dark:bg-[#1F2937] dark:text-[#E5E7EB]",
-  ON_HOLD: "bg-[#FEF3C7] text-[#92400E] dark:bg-[#78350F] dark:text-[#FEF3C7]",
-  CANCELLED: "bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-[#FEE2E2]",
-  ACTIVE: "bg-[#DCFCE7] text-[#166534] dark:bg-[#14532D] dark:text-[#DCFCE7]",
-  INACTIVE: "bg-[#F3F4F6] text-[#374151] dark:bg-[#1F2937] dark:text-[#E5E7EB]",
-  DEACTIVATED: "bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-[#FEE2E2]",
+  TODO: "bg-secondary text-foreground",
+  IN_PROGRESS: "bg-[#FFF7ED] text-[#9A3412] dark:bg-[#3A2418] dark:text-[#FDBA74]",
+  UNDER_REVIEW: "bg-[#EEF2FF] text-[#3730A3] dark:bg-[#27254A] dark:text-[#C7D2FE]",
+  COMPLETED: "bg-[#F0FDF4] text-[#15803D] dark:bg-[#163024] dark:text-[#86EFAC]",
+  PLANNING: "bg-secondary text-foreground",
+  ON_HOLD: "bg-[#FFFBEB] text-[#B45309] dark:bg-[#3A2C12] dark:text-[#FBBF24]",
+  CANCELLED: "bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#3F1D1D] dark:text-[#FCA5A5]",
+  ACTIVE: "bg-[#ECFDF5] text-[#065F46] dark:bg-[#163024] dark:text-[#86EFAC]",
+  INACTIVE: "bg-secondary text-foreground",
+  DEACTIVATED: "bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#3F1D1D] dark:text-[#FCA5A5]",
 };
 
 export const priorityClass: Record<string, string> = {
-  LOW: "bg-[#F3F4F6] text-[#374151] dark:bg-[#1F2937] dark:text-[#E5E7EB]",
-  MEDIUM: "bg-[#FEF3C7] text-[#92400E] dark:bg-[#78350F] dark:text-[#FEF3C7]",
-  HIGH: "bg-[#FFEDD5] text-[#9A3412] dark:bg-[#7C2D12] dark:text-[#FFEDD5]",
-  URGENT: "bg-[#FEE2E2] text-[#991B1B] dark:bg-[#7F1D1D] dark:text-[#FEE2E2]",
+  LOW: "bg-secondary text-foreground",
+  MEDIUM: "bg-[#FFFBEB] text-[#B45309] dark:bg-[#3A2C12] dark:text-[#FBBF24]",
+  HIGH: "bg-[#FFF7ED] text-[#9A3412] dark:bg-[#3A2418] dark:text-[#FDBA74]",
+  URGENT: "bg-[#FEF2F2] text-[#B91C1C] dark:bg-[#3F1D1D] dark:text-[#FCA5A5]",
 };
 
 export function roleLabel(role?: string) {

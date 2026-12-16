@@ -123,7 +123,7 @@ function CommunicationPageInner() {
                     Edit
                   </Button>
                   <label className="inline-flex cursor-pointer items-center text-[13px]">
-                    <span className="rounded-[6px] px-2 py-1 hover:bg-card">Attach</span>
+                    <span className="rounded-lg px-2 py-1 hover:bg-secondary">Attach</span>
                     <input
                       type="file"
                       className="hidden"

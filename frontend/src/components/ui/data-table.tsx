@@ -83,7 +83,7 @@ export function DataTable<T extends { id: string }>({
 
   if (loading) {
     return (
-      <div className="space-y-2 rounded-lg border border-border p-3">
+      <div className="space-y-2 rounded-xl border border-border bg-card p-3">
         {Array.from({ length: 6 }).map((_, index) => (
           <Skeleton key={index} className="h-9" />
         ))}
@@ -96,7 +96,7 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-card)]">
       <div className="overflow-x-auto">
         <table className="min-w-full text-left text-sm">
           <thead className="border-b border-border bg-secondary text-[12px] text-muted">

@@ -23,7 +23,7 @@ export function Breadcrumbs({ pathname }: { pathname: string }) {
   if (!parts.length) return null;
 
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-[13px] text-muted md:flex">
+    <nav aria-label="Breadcrumb" className="hidden min-w-0 items-center gap-1 text-[11px] text-muted md:flex">
       {parts.map((part, index) => {
         const href = `/${parts.slice(0, index + 1).join("/")}`;
         const last = index === parts.length - 1;

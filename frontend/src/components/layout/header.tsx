@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Avatar } from "@/components/ui/avatar-group";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { usePageActionsSlot } from "@/lib/page-actions";
 import { roleLabel } from "@/lib/utils";
@@ -52,34 +53,35 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border bg-background px-3 sm:gap-3 sm:px-4">
-      <Button type="button" variant="ghost" size="icon" className="lg:hidden" onClick={onMenu} aria-label="Open menu">
+    <header className="mb-2 flex h-12 items-center gap-2 px-1 sm:gap-3">
+      <Button type="button" variant="outline" size="icon" className="bg-card lg:hidden" onClick={onMenu} aria-label="Open menu">
         <Menu className="h-4 w-4" />
       </Button>
       <div className="hidden min-w-0 md:block">
+        <p className="text-xs text-muted">Suro Bharati Workspace</p>
         <Breadcrumbs pathname={pathname} />
       </div>
-      <div className="relative ml-auto w-full min-w-0 max-w-sm">
-        <SearchInput value={query} onChange={setQuery} placeholder="Search projects, tasks, people" />
+      <div className="relative ml-auto w-full min-w-0 max-w-64">
+        <SearchInput value={query} onChange={setQuery} placeholder="Search" />
         {results ? (
-          <div className="absolute z-40 mt-1 max-h-80 w-full overflow-y-auto rounded-[6px] border border-border bg-card p-1 shadow-sm">
+          <div className="absolute z-40 mt-1 max-h-80 w-full overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-[var(--shadow-card)]">
             {results.projects.map((item) => (
-              <button key={item.id} className="block w-full rounded-[6px] px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/projects/${item.id}`)}>
+              <button key={item.id} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/projects/${item.id}`)}>
                 Project · {item.name}
               </button>
             ))}
             {results.tasks.map((item) => (
-              <button key={item.id} className="block w-full rounded-[6px] px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/tasks?task=${item.id}`)}>
+              <button key={item.id} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/tasks?task=${item.id}`)}>
                 Task · {item.title}
               </button>
             ))}
             {results.users.map((item) => (
-              <button key={item.id} className="block w-full rounded-[6px] px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/team/${item.id}`)}>
+              <button key={item.id} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/team/${item.id}`)}>
                 Person · {item.name}
               </button>
             ))}
             {results.documents.map((item) => (
-              <button key={item.id} className="block w-full rounded-[6px] px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/documents?project=${item.projectId}`)}>
+              <button key={item.id} className="block w-full rounded-lg px-2 py-2 text-left text-sm hover:bg-secondary" onClick={() => go(`/documents?project=${item.projectId}`)}>
                 Document · {item.name}
               </button>
             ))}
@@ -90,13 +92,14 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
         ) : null}
       </div>
       {actions ? <div className="hidden items-center gap-2 md:flex">{actions}</div> : null}
+      <ThemeToggle />
       <div className="relative">
-        <Button type="button" variant="ghost" size="icon" onClick={() => setNotesOpen((value) => !value)} aria-label="Notifications">
-          <Bell className="h-4 w-4" />
+        <Button type="button" variant="outline" size="icon" className="bg-card" onClick={() => setNotesOpen((value) => !value)} aria-label="Notifications">
+          <Bell className="h-4 w-4 text-muted" />
           {unread > 0 ? <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-primary" /> : null}
         </Button>
         {notesOpen ? (
-          <div className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-border bg-card p-2 shadow-sm">
+          <div className="absolute right-0 z-40 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-border bg-card p-2 shadow-[var(--shadow-card)]">
             <div className="mb-2 flex items-center justify-between px-1">
               <p className="text-sm font-medium">Notifications</p>
               <button type="button" className="text-[12px] text-primary" onClick={() => go("/notifications")}>
@@ -107,7 +110,7 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
             {notes.map((note) => (
               <button
                 key={note.id}
-                className="block w-full rounded-[6px] px-2 py-2 text-left hover:bg-secondary"
+                className="block w-full rounded-lg px-2 py-2 text-left hover:bg-secondary"
                 onClick={async () => {
                   await request(`/api/notifications/${note.id}/read`, { method: "POST" });
                   await queryClient.invalidateQueries({ queryKey: ["notifications"] });

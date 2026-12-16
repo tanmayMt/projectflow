@@ -1,0 +1,461 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectFlow — Dashboard (Taskflow Style)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              DEFAULT: '#C2410C',
+              hover: '#9A3412',
+              soft: '#FFF7ED',
+              border: '#FED7AA',
+            },
+            shell: '#F7F7F5',
+            canvas: '#FFFFFF',
+            subtle: '#F3F3F0',
+            border: {
+              DEFAULT: '#E7E7E2',
+              strong: '#D6D6CE',
+            },
+            ink: {
+              DEFAULT: '#18181B',
+              secondary: '#52525B',
+            },
+            success: {
+              DEFAULT: '#15803D',
+              dot: '#16A34A',
+              soft: '#F0FDF4',
+            },
+            warning: {
+              DEFAULT: '#B45309',
+              dot: '#D97706',
+              soft: '#FFFBEB',
+            },
+            danger: {
+              DEFAULT: '#B91C1C',
+              dot: '#DC2626',
+              soft: '#FEF2F2',
+            },
+            pastel: {
+              lavender: '#EEF2FF',
+              lavenderInk: '#3730A3',
+              sky: '#EFF6FF',
+              skyInk: '#1E40AF',
+              peach: '#FFF7ED',
+              peachInk: '#9A3412',
+              mint: '#ECFDF5',
+              mintInk: '#065F46',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px 0 rgba(24, 24, 27, 0.03)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .shell-glow {
+      background: linear-gradient(180deg, rgba(254, 215, 170, 0.35) 0%, rgba(247, 247, 245, 1) 120px);
+    }
+    .wash-lavender { background: radial-gradient(circle at 100% 100%, rgba(238, 242, 255, 0.9) 0%, #FFFFFF 65%); }
+    .wash-sky { background: radial-gradient(circle at 100% 100%, rgba(224, 242, 254, 0.9) 0%, #FFFFFF 65%); }
+    .wash-peach { background: radial-gradient(circle at 100% 100%, rgba(255, 237, 213, 0.9) 0%, #FFFFFF 65%); }
+    .wash-mint { background: radial-gradient(circle at 100% 100%, rgba(209, 250, 229, 0.85) 0%, #FFFFFF 65%); }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-shell text-ink font-sans antialiased">
+  <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Taskflow-Style Uncluttered Sidebar (220px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <!-- Brand Mark (Orange Wave Style) -->
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-full bg-accent flex items-center justify-center text-white font-bold text-xs shadow-card">
+              PF
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-ink leading-tight">ProjectFlow</span>
+              <span class="text-[11px] text-ink-secondary leading-tight">Suro Bharati</span>
+            </div>
+          </div>
+          <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+
+        <!-- General Navigation -->
+        <div>
+          <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+          <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink text-[13px] font-medium shadow-card border border-border/80">
+              <span class="material-symbols-outlined text-[17px] text-accent">grid_view</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="../projectflow-board/ProjectFlowBoard.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                <span>Projects</span>
+              </span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">6</span>
+            </a>
+            <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                <span>My Tasks</span>
+              </span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+              <span>Calendar</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">group</span>
+              <span>Team Members</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+              <span>Reports</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- All Channels -->
+        <div>
+          <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">All Channels</p>
+          <div class="flex flex-col gap-0.5 text-[13px] text-ink-secondary">
+            <a href="#" class="flex items-center gap-2 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+              <span class="text-ink-secondary">#</span><span>General</span>
+            </a>
+            <a href="#" class="flex items-center gap-2 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+              <span class="text-ink-secondary">#</span><span>Engineering</span>
+            </a>
+            <a href="#" class="flex items-center gap-2 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+              <span class="text-ink-secondary">#</span><span>Design</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Account Row -->
+      <div class="pt-3 border-t border-border">
+        <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+              <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+      <!-- Top Search & Action Bar -->
+      <header class="h-12 px-2 flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2">
+          <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[18px]">menu</span>
+          </button>
+          <span class="text-xs text-ink-secondary hidden sm:inline">Suro Bharati Workspace</span>
+        </div>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="relative hidden sm:block w-64">
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="text" placeholder="Search" class="w-full h-8 pl-8 pr-3 text-xs bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          </div>
+          <button type="button" class="w-8 h-8 rounded-lg bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:bg-subtle" aria-label="Notifications">
+            <span class="material-symbols-outlined text-[17px]">notifications</span>
+          </button>
+          <button type="button" class="h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[15px]">add</span>
+            <span>New Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Rounded White Taskflow Workspace Container -->
+      <main class="flex-1 bg-canvas rounded-2xl border border-border p-5 lg:p-6 shadow-card flex flex-col gap-5">
+        <!-- Page Title & Underline Tabs -->
+        <div class="flex flex-col gap-3 border-b border-border">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">Dashboard</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Clean overview of 6 projects and 32 active tasks across Suro Bharati.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" class="h-8 px-3 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5">
+                <span>All projects</span>
+                <span class="material-symbols-outlined text-[15px] text-ink-secondary">expand_more</span>
+              </button>
+              <button type="button" class="h-8 px-3 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5">
+                <span>All members</span>
+                <span class="material-symbols-outlined text-[15px] text-ink-secondary">expand_more</span>
+              </button>
+              <button type="button" class="h-8 px-3 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5 tabular-nums">
+                <span class="material-symbols-outlined text-[14px] text-ink-secondary">calendar_today</span>
+                <span>Dec 01 – Dec 16, 2026</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Simple Orange-Underlined Tabs -->
+          <div class="flex items-center gap-5 overflow-x-auto text-xs font-medium">
+            <a href="#" class="pb-2.5 border-b-2 border-accent text-ink font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[15px] text-accent">grid_view</span><span>Overview</span>
+            </a>
+            <a href="../projectflow-board/ProjectFlowBoard.html" class="pb-2.5 border-b-2 border-transparent text-ink-secondary hover:text-ink inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[15px]">view_kanban</span><span>Board</span>
+            </a>
+            <a href="#" class="pb-2.5 border-b-2 border-transparent text-ink-secondary hover:text-ink inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[15px]">format_list_bulleted</span><span>List</span>
+            </a>
+            <a href="#" class="pb-2.5 border-b-2 border-transparent text-ink-secondary hover:text-ink inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[15px]">schedule</span><span>Activity</span>
+            </a>
+            <a href="#" class="pb-2.5 border-b-2 border-transparent text-ink-secondary hover:text-ink inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span class="material-symbols-outlined text-[15px]">description</span><span>Files</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Uniform 4-Column Metric Grid with Subtle Pastel Card Washes -->
+        <section aria-label="Workspace Metrics" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <div class="rounded-xl wash-lavender border border-border p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-secondary">Total Tasks</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pastel-lavender text-pastel-lavenderInk">Sprint 12</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-semibold text-ink tabular-nums">32</span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">6 projects</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl wash-mint border border-border p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-secondary">Completed Tasks</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pastel-mint text-pastel-mintInk">Done</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-semibold text-ink tabular-nums">6</span>
+              <span class="text-[11px] text-success font-medium tabular-nums">18.8% rate</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl wash-sky border border-border p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-secondary">Pending Tasks</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pastel-sky text-pastel-skyInk">Active</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-semibold text-ink tabular-nums">26</span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">9 in progress</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl wash-peach border border-border p-4 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-ink-secondary">Overdue Tasks</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-danger-soft text-danger">Attention</span>
+            </div>
+            <div class="flex items-baseline justify-between">
+              <span class="text-2xl font-semibold text-danger tabular-nums">3</span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">5 in review</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <!-- Task Status Distribution Doughnut -->
+          <div class="lg:col-span-5 rounded-xl border border-border bg-canvas p-4 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-ink">Task status distribution</h2>
+              <span class="text-[11px] text-ink-secondary">32 total</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-5 py-1">
+              <div class="relative w-36 h-36 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full -rotate-90" aria-label="Task status distribution">
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#F3F3F0" stroke-width="14"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#A1A1AA" stroke-width="14" stroke-dasharray="108.4 289" stroke-dashoffset="0"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#EA580C" stroke-width="14" stroke-dasharray="81.3 289" stroke-dashoffset="-108.4"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#6366F1" stroke-width="14" stroke-dasharray="45.1 289" stroke-dashoffset="-189.7"></circle>
+                  <circle cx="60" cy="60" r="46" fill="none" stroke="#16A34A" stroke-width="14" stroke-dasharray="54.2 289" stroke-dashoffset="-234.8"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                  <span class="text-2xl font-semibold text-ink tabular-nums leading-none">32</span>
+                  <span class="text-[11px] font-medium text-ink-secondary mt-1">Total Tasks</span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 sm:grid-cols-1 gap-2 w-full max-w-[180px] text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-ink-secondary"><span class="w-2.5 h-2.5 rounded-full bg-border-strong shrink-0"></span>To Do</span>
+                  <span class="font-semibold text-ink tabular-nums">12</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-ink-secondary"><span class="w-2.5 h-2.5 rounded-full bg-accent shrink-0"></span>In Progress</span>
+                  <span class="font-semibold text-ink tabular-nums">9</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-ink-secondary"><span class="w-2.5 h-2.5 rounded-full bg-pastel-lavenderInk shrink-0"></span>Under Review</span>
+                  <span class="font-semibold text-ink tabular-nums">5</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="flex items-center gap-1.5 text-ink-secondary"><span class="w-2.5 h-2.5 rounded-full bg-success-dot shrink-0"></span>Completed</span>
+                  <span class="font-semibold text-ink tabular-nums">6</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Weekly Task Completion -->
+          <div class="lg:col-span-7 rounded-xl border border-border bg-canvas p-4 flex flex-col justify-between gap-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-ink">Weekly task completion</h2>
+                <p class="text-[11px] text-ink-secondary mt-0.5">Tasks closed per day (Thu – Wed)</p>
+              </div>
+              <span class="text-xs font-medium text-ink-secondary tabular-nums">6 completed</span>
+            </div>
+
+            <div class="flex items-stretch gap-3 h-36 pt-2">
+              <div class="flex flex-col justify-between text-[10px] font-medium text-ink-secondary tabular-nums pb-5">
+                <span>4</span>
+                <span>2</span>
+                <span>0</span>
+              </div>
+              <div class="flex-1 flex flex-col justify-end relative">
+                <div class="absolute inset-x-0 top-0 bottom-5 flex flex-col justify-between pointer-events-none">
+                  <div class="border-t border-dashed border-border"></div>
+                  <div class="border-t border-dashed border-border"></div>
+                  <div class="border-t border-border"></div>
+                </div>
+                <div class="grid grid-cols-7 gap-3 items-end h-full pb-5 relative z-10 px-2">
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-subtle rounded-t h-1"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-subtle rounded-t h-1"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-accent rounded-t" style="height: 28%"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-accent rounded-t" style="height: 52%"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-accent rounded-t" style="height: 28%"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-accent rounded-t" style="height: 52%"></div></div>
+                  <div class="flex flex-col items-center justify-end h-full"><div class="w-full max-w-8 bg-subtle rounded-t h-1"></div></div>
+                </div>
+                <div class="grid grid-cols-7 gap-3 text-center text-[11px] font-medium text-ink-secondary px-2 -mt-4">
+                  <span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Grid: Active Projects & Deadlines -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div class="lg:col-span-6 rounded-xl border border-border bg-canvas p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-ink">Active project progress</h2>
+              <a href="../projectflow-board/ProjectFlowBoard.html" class="text-xs font-medium text-accent hover:underline">View all</a>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="p-3 rounded-lg wash-sky border border-border flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-ink">Suro Bharati Portal v2</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-canvas border border-border text-ink tabular-nums">68%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-canvas/80 overflow-hidden">
+                  <div class="h-full bg-accent rounded-full" style="width: 68%"></div>
+                </div>
+              </div>
+              <div class="p-3 rounded-lg wash-mint border border-border flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-semibold text-ink">Academic Enrollment API</span>
+                  <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-canvas border border-border text-ink tabular-nums">85%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-canvas/80 overflow-hidden">
+                  <div class="h-full bg-success-dot rounded-full" style="width: 85%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 rounded-xl border border-border bg-canvas p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-ink">Upcoming deadlines</h2>
+              <span class="text-[11px] text-ink-secondary">Next 7 days</span>
+            </div>
+            <div class="flex flex-col gap-2.5 text-xs">
+              <div class="p-3 rounded-lg wash-peach border border-border flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-semibold text-ink truncate">Finalize student fee receipt PDF export</p>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-canvas border border-border text-ink-secondary"># Ledger</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-canvas border border-border text-ink-secondary"># Export</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-danger-soft text-danger font-medium shrink-0 tabular-nums">Dec 17</span>
+              </div>
+              <div class="p-3 rounded-lg wash-lavender border border-border flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <p class="font-semibold text-ink truncate">Role-based access control audit</p>
+                  <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-canvas border border-border text-ink-secondary"># Security</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-canvas border border-border text-ink-secondary"># Auth</span>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-warning-soft text-warning font-medium shrink-0 tabular-nums">Dec 19</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+  </script>
+
+
+</body></html>

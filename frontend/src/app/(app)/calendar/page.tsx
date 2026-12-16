@@ -103,7 +103,7 @@ export default function CalendarPage() {
           const dayTasks = data.tasks.filter((task) => (task.dueDate && task.dueDate.slice(0, 10) === key) || (task.startDate && task.startDate.slice(0, 10) === key));
           const dayProjects = data.projectDeadlines.filter((project) => project.endDate.slice(0, 10) === key);
           return (
-            <div key={key} className="min-h-28 rounded-lg border border-border bg-card p-2">
+            <div key={key} className="min-h-28 rounded-xl border border-border bg-secondary/40 p-2">
               <p className="text-[12px] font-medium">{day.toLocaleDateString("en-IN", { day: "2-digit", month: "short" })}</p>
               {dayProjects.map((project) => (
                 <p key={project.id} className="mt-1 text-[11px] text-primary">

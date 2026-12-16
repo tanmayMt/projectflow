@@ -36,30 +36,31 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return () => main.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  const sidebar = (
+  const sidebar = (mobile: boolean) => (
     <Sidebar
-      collapsed={collapsed && !mobileOpen}
+      collapsed={mobile ? false : collapsed}
       onToggle={() => setCollapsed((value) => !value)}
       navQuery={navQuery}
       onNavQuery={setNavQuery}
       onNavigate={() => setMobileOpen(false)}
+      onClose={mobile ? () => setMobileOpen(false) : undefined}
       onLogout={() => void handleLogout()}
     />
   );
 
   return (
     <PageActionsProvider>
-      <div className="flex h-screen overflow-hidden bg-background">
-        <div className="hidden h-screen lg:block">{sidebar}</div>
+      <div className="shell-glow flex h-screen overflow-hidden">
+        <div className="hidden h-screen lg:block">{sidebar(false)}</div>
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 lg:hidden">
-            <button className="absolute inset-0 bg-black/40" onClick={() => setMobileOpen(false)} aria-label="Close menu" />
-            <div className="relative z-50 h-full w-60 max-w-[85vw]">{sidebar}</div>
+            <button className="absolute inset-0 bg-[color-mix(in_srgb,var(--foreground)_30%,transparent)]" onClick={() => setMobileOpen(false)} aria-label="Close menu" />
+            <div className="relative z-50 h-full w-[220px] max-w-[85vw] bg-background">{sidebar(true)}</div>
           </div>
         ) : null}
-        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2.5 lg:p-4 lg:pl-1">
           <Header onMenu={() => setMobileOpen(true)} onLogout={() => void handleLogout()} />
-          <main ref={mainRef} className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 lg:p-5 xl:p-6">
+          <main ref={mainRef} className="workspace-panel min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-6">
             {children}
           </main>
         </div>

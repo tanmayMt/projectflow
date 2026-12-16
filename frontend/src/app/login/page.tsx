@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/lib/auth";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,10 +30,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-secondary p-4">
-      <Card className="w-full max-w-md">
+    <main className="shell-glow relative flex min-h-screen items-center justify-center p-4">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
+      <Card className="workspace-panel w-full max-w-md border-0 shadow-none">
         <CardHeader>
-          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-[6px] bg-primary text-xs font-semibold text-white">PF</div>
+          <div className="mb-2 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">PF</div>
           <p className="text-[12px] font-medium text-muted">Suro Bharati Sangeet Kala Kendra</p>
           <CardTitle className="text-xl">Sign in to ProjectFlow</CardTitle>
         </CardHeader>
