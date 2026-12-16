@@ -1,0 +1,62 @@
+import { MessageSquare, Paperclip } from "lucide-react";
+import { PriorityBadge } from "@/components/ui/priority-badge";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { AvatarGroup } from "@/components/ui/avatar-group";
+import { formatDate } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+
+export type TaskCardData = {
+  id: string;
+  taskCode?: string;
+  title: string;
+  description?: string;
+  priority: string;
+  dueDate?: string | null;
+  progress?: number;
+  overdue?: boolean;
+  assignees?: { user: { name: string } }[];
+  _count?: { comments?: number; attachments?: number };
+};
+
+export function TaskCard({ task, onOpen, className }: { task: TaskCardData; onOpen: () => void; className?: string }) {
+  return (
+    <div
+      role="button"
+      tabIndex={0}
+      onClick={onOpen}
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpen();
+        }
+      }}
+      className={cn("w-full cursor-pointer rounded-lg border border-border bg-card p-3 text-left hover:border-primary/40", className)}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <PriorityBadge priority={task.priority} />
+        {task.overdue ? <span className="text-[11px] font-medium text-danger">Overdue</span> : null}
+      </div>
+      <p className="mt-2 text-sm font-medium">{task.title}</p>
+      {task.description ? <p className="mt-1 line-clamp-2 text-[12px] text-muted">{task.description}</p> : null}
+      {typeof task.progress === "number" ? (
+        <div className="mt-2">
+          <ProgressBar value={task.progress} />
+        </div>
+      ) : null}
+      <div className="mt-3 flex items-center justify-between gap-2 text-[12px] text-muted">
+        <AvatarGroup names={(task.assignees ?? []).map((item) => item.user.name)} />
+        <span>{formatDate(task.dueDate)}</span>
+      </div>
+      <div className="mt-2 flex items-center gap-3 text-[12px] text-muted">
+        <span className="inline-flex items-center gap-1">
+          <MessageSquare className="h-3.5 w-3.5" />
+          {task._count?.comments ?? 0}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <Paperclip className="h-3.5 w-3.5" />
+          {task._count?.attachments ?? 0}
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,440 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  PROJECT_MANAGER
+  TEAM_MEMBER
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  DEACTIVATED
+}
+
+enum ProjectStatus {
+  PLANNING
+  IN_PROGRESS
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  UNDER_REVIEW
+  COMPLETED
+}
+
+enum NotificationType {
+  TASK_ASSIGNED
+  TASK_REASSIGNED
+  TASK_SUBMITTED_FOR_REVIEW
+  TASK_APPROVED
+  TASK_REJECTED
+  MENTION
+  COMMENT_REPLY
+  DOCUMENT_UPLOADED
+  PROGRESS_FEEDBACK
+  DEADLINE_REMINDER
+  OVERDUE_REMINDER
+  PROJECT_MEMBER_ADDED
+  GENERAL
+}
+
+enum ActivityAction {
+  PROJECT_CREATED
+  PROJECT_UPDATED
+  PROJECT_ARCHIVED
+  PROJECT_DELETED
+  PROJECT_MEMBER_ADDED
+  PROJECT_MEMBER_REMOVED
+  TASK_CREATED
+  TASK_UPDATED
+  TASK_ASSIGNED
+  TASK_REASSIGNED
+  TASK_STATUS_CHANGED
+  TASK_SUBMITTED_FOR_REVIEW
+  TASK_APPROVED
+  TASK_REJECTED
+  TASK_DELETED
+  SUBTASK_UPDATED
+  COMMENT_ADDED
+  DISCUSSION_ADDED
+  PROGRESS_UPDATED
+  DOCUMENT_UPLOADED
+  DOCUMENT_RENAMED
+  DOCUMENT_DELETED
+  USER_CREATED
+  USER_UPDATED
+  USER_ROLE_CHANGED
+  USER_STATUS_CHANGED
+  PASSWORD_CHANGED
+}
+
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  passwordHash  String
+  name          String
+  image         String?
+  role          Role          @default(TEAM_MEMBER)
+  designation   String?
+  department    String?
+  status        AccountStatus @default(ACTIVE)
+  phone         String?
+  bio           String?
+  joinedAt      DateTime      @default(now())
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  isDemo        Boolean       @default(false)
+
+  accounts            Account[]
+  sessions            Session[]
+  managedProjects     Project[]            @relation("ProjectManager")
+  createdProjects     Project[]            @relation("ProjectCreator")
+  memberships         ProjectMember[]
+  createdTasks        Task[]               @relation("TaskCreator")
+  assignments         TaskAssignee[]
+  comments            TaskComment[]
+  discussions         ProjectDiscussion[]
+  progressUpdates     ProgressUpdate[]     @relation("ProgressAuthor")
+  progressFeedback    ProgressUpdate[]     @relation("ProgressFeedbackAuthor")
+  documents           Document[]
+  notifications       Notification[]
+  activityLogs        ActivityLog[]
+  reviewedTasks       Task[]               @relation("TaskReviewer")
+
+  @@index([role, status])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  projectCode String        @unique
+  name        String
+  description String
+  managerId   String
+  startDate   DateTime
+  endDate     DateTime
+  priority    Priority      @default(MEDIUM)
+  status      ProjectStatus @default(PLANNING)
+  progress    Int           @default(0)
+  archived    Boolean       @default(false)
+  createdById String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  isDemo      Boolean       @default(false)
+
+  manager      User                @relation("ProjectManager", fields: [managerId], references: [id])
+  createdBy    User                @relation("ProjectCreator", fields: [createdById], references: [id])
+  members      ProjectMember[]
+  tasks        Task[]
+  discussions  ProjectDiscussion[]
+  folders      DocumentFolder[]
+  documents    Document[]
+  progressUpdates ProgressUpdate[]
+  notifications Notification[]
+  activityLogs ActivityLog[]
+
+  @@index([status, archived])
+  @@index([managerId])
+  @@index([endDate])
+}
+
+model ProjectMember {
+  id         String   @id @default(cuid())
+  projectId  String
+  userId     String
+  lastReadAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, userId])
+  @@index([userId])
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  taskCode        String     @unique
+  title           String
+  description     String
+  projectId       String
+  createdById     String
+  startDate       DateTime?
+  dueDate         DateTime?
+  priority        Priority   @default(MEDIUM)
+  status          TaskStatus @default(TODO)
+  progress        Int        @default(0)
+  estimatedHours  Float      @default(0)
+  actualHours     Float      @default(0)
+  completedAt     DateTime?
+  reviewFeedback  String?
+  reviewedById    String?
+  reviewedAt      DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+  isDemo          Boolean    @default(false)
+
+  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  createdBy       User             @relation("TaskCreator", fields: [createdById], references: [id])
+  reviewedBy      User?            @relation("TaskReviewer", fields: [reviewedById], references: [id])
+  assignees       TaskAssignee[]
+  subtasks        Subtask[]
+  comments        TaskComment[]
+  attachments     TaskAttachment[]
+  progressUpdates ProgressUpdate[]
+  notifications   Notification[]
+  activityLogs    ActivityLog[]
+
+  @@index([projectId, status])
+  @@index([dueDate, status])
+  @@index([priority])
+}
+
+model TaskAssignee {
+  id        String   @id @default(cuid())
+  taskId    String
+  userId    String
+  createdAt DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([taskId, userId])
+  @@index([userId])
+}
+
+model Subtask {
+  id        String   @id @default(cuid())
+  taskId    String
+  title     String
+  completed Boolean  @default(false)
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model TaskComment {
+  id         String   @id @default(cuid())
+  taskId     String
+  authorId   String
+  parentId   String?
+  content    String
+  mentions   String[] @default([])
+  attachment String?
+  edited     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  task     Task          @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author   User          @relation(fields: [authorId], references: [id])
+  parent   TaskComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  TaskComment[] @relation("CommentReplies")
+
+  @@index([taskId, createdAt])
+}
+
+model TaskAttachment {
+  id         String   @id @default(cuid())
+  taskId     String
+  fileName   String
+  mimeType   String
+  size       Int
+  storageKey String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+}
+
+model ProjectDiscussion {
+  id         String   @id @default(cuid())
+  projectId  String
+  authorId   String
+  parentId   String?
+  content    String
+  mentions   String[] @default([])
+  attachment String?
+  edited     Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  author  User                 @relation(fields: [authorId], references: [id])
+  parent  ProjectDiscussion?   @relation("DiscussionReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies ProjectDiscussion[]  @relation("DiscussionReplies")
+
+  @@index([projectId, createdAt])
+}
+
+model ProgressUpdate {
+  id              String   @id @default(cuid())
+  projectId       String
+  taskId          String?
+  authorId        String
+  progress        Int
+  completedWork   String
+  remainingWork   String
+  blockers        String?
+  nextSteps       String?
+  attachmentKey   String?
+  attachmentName  String?
+  feedback        String?
+  feedbackById    String?
+  feedbackAt      DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  project    Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task       Task?   @relation(fields: [taskId], references: [id], onDelete: SetNull)
+  author     User    @relation("ProgressAuthor", fields: [authorId], references: [id])
+  feedbackBy User?   @relation("ProgressFeedbackAuthor", fields: [feedbackById], references: [id])
+
+  @@index([projectId, createdAt])
+  @@index([taskId])
+}
+
+model DocumentFolder {
+  id        String   @id @default(cuid())
+  projectId String
+  name      String
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  project  Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  parent   DocumentFolder?  @relation("FolderTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children DocumentFolder[] @relation("FolderTree")
+  documents Document[]
+
+  @@unique([projectId, parentId, name])
+}
+
+model Document {
+  id         String   @id @default(cuid())
+  projectId  String
+  folderId   String?
+  name       String
+  fileName   String
+  mimeType   String
+  size       Int
+  storageKey String
+  uploadedBy String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  project  Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  folder   DocumentFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  uploader User            @relation(fields: [uploadedBy], references: [id])
+
+  @@index([projectId, folderId])
+  @@index([name])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  projectId String?
+  taskId    String?
+  href      String?
+  dedupeKey String?
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task    Task?    @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+  @@unique([userId, dedupeKey])
+}
+
+model ActivityLog {
+  id         String         @id @default(cuid())
+  actorId    String
+  action     ActivityAction
+  entityType String
+  entityId   String
+  projectId  String?
+  taskId     String?
+  summary    String
+  metadata   Json?
+  createdAt  DateTime       @default(now())
+
+  actor   User     @relation(fields: [actorId], references: [id])
+  project Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  task    Task?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([projectId, createdAt])
+  @@index([actorId])
+}
+
+model Sequence {
+  name  String @id
+  value Int    @default(0)
+}
