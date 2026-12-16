@@ -9,7 +9,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const { logout } = useAuth();
-  const [collapsed, setCollapsed] = useState(() => typeof window !== "undefined" && window.innerWidth < 1440);
+  const [collapsed, setCollapsed] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const stored = localStorage.getItem("projectflow.sidebar-collapsed");
+    if (stored === "1") return true;
+    if (stored === "0") return false;
+    return window.innerWidth < 1440;
+  });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [navQuery, setNavQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
@@ -19,12 +25,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     router.replace("/login");
   }
 
-  useEffect(() => {
-    const media = window.matchMedia("(max-width: 1439px)");
-    const sync = () => setCollapsed(media.matches);
-    media.addEventListener("change", sync);
-    return () => media.removeEventListener("change", sync);
-  }, []);
+  function toggleSidebar() {
+    setCollapsed((value) => {
+      const next = !value;
+      localStorage.setItem("projectflow.sidebar-collapsed", next ? "1" : "0");
+      return next;
+    });
+  }
 
   useEffect(() => {
     const main = mainRef.current;
@@ -39,7 +46,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const sidebar = (mobile: boolean) => (
     <Sidebar
       collapsed={mobile ? false : collapsed}
-      onToggle={() => setCollapsed((value) => !value)}
+      onToggle={toggleSidebar}
       navQuery={navQuery}
       onNavQuery={setNavQuery}
       onNavigate={() => setMobileOpen(false)}
@@ -55,7 +62,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {mobileOpen ? (
           <div className="fixed inset-0 z-40 lg:hidden">
             <button className="absolute inset-0 bg-[color-mix(in_srgb,var(--foreground)_30%,transparent)]" onClick={() => setMobileOpen(false)} aria-label="Close menu" />
-            <div className="relative z-50 h-full w-[220px] max-w-[85vw] bg-background">{sidebar(true)}</div>
+            <div className="relative z-50 h-full w-[236px] max-w-[85vw] bg-background">{sidebar(true)}</div>
           </div>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col p-2.5 lg:p-4 lg:pl-1">

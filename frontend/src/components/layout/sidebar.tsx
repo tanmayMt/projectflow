@@ -11,9 +11,9 @@ import {
   Settings,
   Shield,
   Users,
-  ChevronsLeft,
-  ChevronsRight,
   ChevronsUpDown,
+  PanelLeftClose,
+  PanelLeftOpen,
   Moon,
   Sun,
   X,
@@ -77,51 +77,60 @@ export function Sidebar({
       <Link
         href={href}
         onClick={onNavigate}
-        title={label}
+        title={collapsed ? label : undefined}
+        aria-label={label}
         className={cn(
-          "flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-[13px] font-medium text-muted transition-colors hover:bg-card/60 hover:text-foreground",
+          "flex h-[37px] items-center gap-2 rounded-[6px] px-2 text-[13px] font-medium text-muted transition-colors duration-150 hover:bg-card/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]",
           active && "border border-border/80 bg-card text-foreground shadow-[var(--shadow-card)]",
           collapsed && "justify-center px-0",
         )}
       >
-        <Icon className={cn("h-[17px] w-[17px] shrink-0", active && "text-primary")} />
-        {!collapsed ? <span>{label}</span> : null}
+        <Icon className={cn("h-[18px] w-[18px] shrink-0", active && "text-primary")} />
+        {!collapsed ? <span className="truncate">{label}</span> : null}
       </Link>
     );
   };
 
   return (
-    <aside className={cn("flex h-screen flex-col bg-sidebar p-3", collapsed ? "w-16" : "w-[220px]")}>
-      <div className={cn("flex items-center gap-2 px-2 pt-1", collapsed && "justify-center px-0")}>
-        <Link href="/dashboard" className="flex items-center gap-2.5" onClick={onNavigate}>
-          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-[var(--shadow-card)]">PF</span>
+    <aside className={cn("flex h-screen flex-col bg-sidebar px-2 py-2 transition-[width] duration-200", collapsed ? "w-16" : "w-[236px]")}>
+      <div className={cn("flex items-center gap-1.5 px-1 pt-0.5", collapsed && "flex-col items-center justify-center px-0")}>
+        <Link href="/dashboard" className="flex min-w-0 items-center gap-2" onClick={onNavigate}>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-[var(--shadow-card)]">PF</span>
           {!collapsed ? (
-            <span className="flex flex-col">
-              <span className="text-sm font-semibold leading-tight">ProjectFlow</span>
-              <span className="text-[11px] leading-tight text-muted">Suro Bharati</span>
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-sm font-semibold leading-tight">ProjectFlow</span>
+              <span className="truncate text-[11px] leading-tight text-muted">Suro Bharati</span>
             </span>
           ) : null}
         </Link>
         {onClose ? (
-          <Button type="button" variant="ghost" size="icon" className="ml-auto lg:hidden" onClick={onClose} aria-label="Close navigation">
+          <Button type="button" variant="ghost" size="icon" className="ml-auto h-[31px] w-[31px] rounded-[6px] lg:hidden" onClick={onClose} aria-label="Close navigation" title="Close navigation">
             <X className="h-4 w-4" />
           </Button>
-        ) : !collapsed ? (
-          <Button type="button" variant="ghost" size="icon" className="ml-auto hidden lg:inline-flex" onClick={onToggle} aria-label="Collapse sidebar">
-            <ChevronsLeft className="h-4 w-4" />
-          </Button>
         ) : (
-          <Button type="button" variant="ghost" size="icon" className="hidden lg:inline-flex" onClick={onToggle} aria-label="Expand sidebar">
-            <ChevronsRight className="h-4 w-4" />
-          </Button>
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={cn(
+              "group relative hidden h-[31px] w-[31px] items-center justify-center rounded-[6px] text-muted transition-colors duration-200 hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] lg:inline-flex",
+              !collapsed && "ml-auto",
+            )}
+          >
+            {collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
+            <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-1 -translate-x-1/2 whitespace-nowrap rounded-[6px] border border-border bg-card px-2 py-1 text-[11px] font-medium text-foreground opacity-0 shadow-[var(--shadow-card)] transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100">
+              {collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            </span>
+          </button>
         )}
       </div>
       {!collapsed ? (
-        <div className="px-1 pt-4">
+        <div className="px-0.5 pt-3">
           <SearchInput value={navQuery} onChange={onNavQuery} placeholder="Search navigation" />
         </div>
       ) : null}
-      <nav className="mt-4 min-h-0 flex-1 space-y-4 overflow-y-auto px-0.5 pb-3">
+      <nav className="sidebar-nav mt-3 min-h-0 flex-1 space-y-3 px-0.5 pb-2">
         <div className="space-y-1">
           {!collapsed ? <p className="px-2.5 pb-0.5 text-[11px] font-medium text-muted">General</p> : null}
           {filterItems(workspace).map((item) => (
@@ -141,7 +150,7 @@ export function Sidebar({
           <NavLink href="/settings" label="Settings" icon={Settings} />
         </div>
       </nav>
-      <div className={cn("shrink-0 border-t border-border pt-3", collapsed && "flex flex-col items-center")}>
+      <div className={cn("shrink-0 border-t border-border pt-2", collapsed && "flex flex-col items-center")}>
         <button
           type="button"
           role="switch"
