@@ -12,11 +12,17 @@ export async function requireAuth(req: Request, _res: Response, next: NextFuncti
     if (!token) throw unauthorized();
 
     const decoded = verifyAccessToken(token);
-    const user = await prisma.user.findUnique({
-      where: { id: decoded.id },
-      select: { id: true, email: true, name: true, role: true, status: true },
-    });
-    if (!user) throw unauthorized("Session is no longer valid");
+    const [user, session] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: decoded.id },
+        select: { id: true, email: true, name: true, role: true, status: true },
+      }),
+      prisma.session.findFirst({
+        where: { sessionToken: token, userId: decoded.id, expires: { gt: new Date() } },
+        select: { id: true },
+      }),
+    ]);
+    if (!user || !session) throw unauthorized("Session is no longer valid");
     if (user.status !== AccountStatus.ACTIVE) {
       throw forbidden("This account is not active");
     }

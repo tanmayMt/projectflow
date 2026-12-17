@@ -15,6 +15,7 @@ import { usePageActionsSlot } from "@/lib/page-actions";
 import { formatDateTime, roleLabel } from "@/lib/utils";
 import { queryClient } from "@/lib/query-client";
 import { notificationHref, type AppNotification } from "@/lib/notifications";
+import { notificationAllowed, useNotificationPrefs } from "@/lib/notification-prefs";
 
 type SearchResults = {
   projects: { id: string; name: string }[];
@@ -69,7 +70,7 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
 
   const notesQuery = useApiMetaQuery<AppNotification[]>(
     ["notifications", "header"],
-    data?.accessToken ? "/api/notifications?pageSize=8" : null,
+    data?.accessToken ? "/api/notifications?pageSize=20" : null,
     { staleTime: 5_000, refetchInterval: 15_000, refetchOnWindowFocus: true },
   );
   const searchQuery = useApiQuery<SearchResults>(
@@ -78,8 +79,13 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
     { staleTime: 15_000 },
   );
 
-  const notes = notesQuery.data?.data ?? [];
-  const unread = Number(notesQuery.data?.meta?.unreadCount ?? 0);
+  const prefs = useNotificationPrefs(data?.user?.id);
+  const allNotes = notesQuery.data?.data ?? [];
+  const notes = allNotes.filter((note) => notificationAllowed(note.type, prefs));
+  const unread =
+    allNotes.length === notes.length
+      ? Number(notesQuery.data?.meta?.unreadCount ?? 0)
+      : notes.filter((note) => !note.read).length;
   const results = debouncedQuery.trim().length >= 2 ? searchQuery.data ?? null : null;
   const showResults = searchOpen && Boolean(results);
 

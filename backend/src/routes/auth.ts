@@ -162,6 +162,19 @@ authRouter.get("/me", requireAuth, async (req, res, next) => {
   }
 });
 
+authRouter.post("/sessions/revoke-others", requireAuth, async (req, res, next) => {
+  try {
+    const header = req.headers.authorization;
+    const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+    const result = await prisma.session.deleteMany({
+      where: { userId: req.user!.id, ...(token ? { sessionToken: { not: token } } : {}) },
+    });
+    return ok(res, { revoked: result.count });
+  } catch (error) {
+    next(error);
+  }
+});
+
 authRouter.post("/change-password", requireAuth, validate(passwordSchema), async (req, res, next) => {
   try {
     const { currentPassword, newPassword } = req.body as z.infer<typeof passwordSchema>;

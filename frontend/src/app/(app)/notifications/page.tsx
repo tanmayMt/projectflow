@@ -7,17 +7,21 @@ import { useApiMetaQuery } from "@/hooks/use-api-query";
 import { queryClient } from "@/lib/query-client";
 import { notificationHref, type AppNotification } from "@/lib/notifications";
 import { formatDateTime } from "@/lib/utils";
+import { useSession } from "@/lib/auth";
+import { notificationAllowed, useNotificationPrefs } from "@/lib/notification-prefs";
 
 export default function NotificationsPage() {
   const { request } = useApi();
+  const { data } = useSession();
   const router = useRouter();
   const notificationsQuery = useApiMetaQuery<AppNotification[]>(["notifications", "page"], "/api/notifications?pageSize=50", {
     staleTime: 5_000,
     refetchInterval: 15_000,
     refetchOnWindowFocus: true,
   });
-  const items = notificationsQuery.data?.data ?? [];
-  const unread = Number(notificationsQuery.data?.meta?.unreadCount ?? 0);
+  const prefs = useNotificationPrefs(data?.user?.id);
+  const items = (notificationsQuery.data?.data ?? []).filter((item) => notificationAllowed(item.type, prefs));
+  const unread = items.filter((item) => !item.read).length;
 
   async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["notifications"] });

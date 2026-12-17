@@ -4,6 +4,7 @@ export type AppNotification = {
   message: string;
   read: boolean;
   createdAt: string;
+  type?: string;
   href?: string | null;
   taskId?: string | null;
   projectId?: string | null;
