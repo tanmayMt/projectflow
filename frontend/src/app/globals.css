@@ -253,6 +253,83 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.7;
 }
 
+.brand-logo-plate {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+}
+
+.brand-logo,
+.brand-mark {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  flex: none;
+}
+
+.brand-logo {
+  width: 100%;
+  aspect-ratio: 1868 / 338;
+}
+
+.brand-logo img,
+.brand-mark img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  height: auto;
+  image-rendering: auto;
+}
+
+.brand-logo img {
+  width: calc(100% * 2172 / 1868);
+  left: calc(-100% * 162 / 1868);
+  top: calc(-100% * 201 / 338);
+}
+
+.brand-logo-sidebar {
+  width: 132px;
+}
+
+.brand-logo-auth {
+  width: min(196px, calc(100vw - 7.5rem));
+}
+
+.brand-mark {
+  width: 28px;
+  aspect-ratio: 810 / 728;
+}
+
+.brand-mark img {
+  width: calc(100% * 1254 / 810);
+  left: calc(-100% * 218 / 810);
+  top: calc(-100% * 238 / 728);
+}
+
+.dark .brand-logo-plate {
+  border-radius: 6px;
+  background: #f7f7f5;
+  padding: 5px 7px;
+}
+
+@media (min-width: 640px) {
+  .brand-logo-auth {
+    width: 220px;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

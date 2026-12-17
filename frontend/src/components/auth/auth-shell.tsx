@@ -1,21 +1,8 @@
 import { History, Lock, ShieldCheck } from "lucide-react";
 import { Link, usePathname } from "@/lib/router";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
-
-function BrandMark() {
-  return (
-    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary shadow-[var(--shadow-card)]" aria-hidden="true">
-      <svg className="h-4 w-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-        <rect x="3" y="3" width="7" height="7" rx="1.5" />
-        <rect x="14" y="3" width="7" height="7" rx="1.5" />
-        <rect x="3" y="14" width="7" height="7" rx="1.5" />
-        <path d="M14 17.5h7" />
-        <path d="M17.5 14v7" />
-      </svg>
-    </div>
-  );
-}
 
 export function AuthShell({
   title,
@@ -32,12 +19,10 @@ export function AuthShell({
   return (
     <div className="auth-backdrop flex min-h-screen flex-col justify-between p-5 sm:p-8">
       <header className="mx-auto flex w-full max-w-[1120px] items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <BrandMark />
-          <div className="flex flex-col">
-            <span className="text-sm font-semibold leading-tight tracking-tight">ProjectFlow</span>
-            <span className="text-[11px] font-medium leading-tight text-muted">Suro Bharati Sangeet Kala Kendra</span>
-          </div>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <BrandLogo className="brand-logo-auth" />
+          <span className="sr-only">ProjectFlow</span>
+          <span className="hidden min-w-0 truncate text-[11px] font-medium leading-tight text-muted sm:block">Suro Bharati Sangeet Kala Kendra</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="hidden items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1 text-[11px] font-medium text-muted shadow-[var(--shadow-card)] sm:inline-flex">

@@ -1,0 +1,558 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProjectFlow — Calendar</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              DEFAULT: '#C2410C',
+              hover: '#9A3412',
+              soft: '#FFF7ED',
+              border: '#FED7AA',
+            },
+            shell: '#F6F6F3',
+            canvas: '#FFFFFF',
+            subtle: '#F2F2EE',
+            border: {
+              DEFAULT: '#E5E5DF',
+              strong: '#D4D4CC',
+            },
+            ink: {
+              DEFAULT: '#18181B',
+              secondary: '#52525B',
+            },
+            success: {
+              DEFAULT: '#15803D',
+              dot: '#16A34A',
+              soft: '#F0FDF4',
+            },
+            danger: {
+              DEFAULT: '#B91C1C',
+              dot: '#DC2626',
+              soft: '#FEF2F2',
+              border: '#FECACA',
+            },
+            pastel: {
+              lavender: '#EEF2FF',
+              lavenderInk: '#3730A3',
+              sky: '#EFF6FF',
+              skyInk: '#1E40AF',
+              peach: '#FFF7ED',
+              peachInk: '#9A3412',
+              mint: '#ECFDF5',
+              mintInk: '#065F46',
+            },
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          boxShadow: {
+            'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+    .shell-glow {
+      background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-shell text-ink font-sans antialiased">
+  <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+
+    <!-- Uncluttered Taskflow Sidebar (220px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-5">
+        <!-- Brand Mark (Bespoke Geometric Monogram) -->
+        <div class="flex items-center justify-between px-2 pt-1">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+              <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <path d="M14 17.5h7"></path>
+                <path d="M17.5 14v7"></path>
+              </svg>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+              <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+            </div>
+          </div>
+          <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+            <span class="material-symbols-outlined text-[16px]">close</span>
+          </button>
+        </div>
+
+        <!-- General Navigation -->
+        <div>
+          <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+          <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+            <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">grid_view</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="../projectflow-board/ProjectFlowBoard.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                <span>Projects</span>
+              </span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">6</span>
+            </a>
+            <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                <span>My Tasks</span>
+              </span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink text-[13px] font-medium shadow-card border border-border/80">
+              <span class="material-symbols-outlined text-[17px] text-accent">calendar_today</span>
+              <span>Calendar</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">group</span>
+              <span>Team Members</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+              <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+              <span>Reports</span>
+            </a>
+          </nav>
+        </div>
+
+        <!-- Administration -->
+        <div>
+          <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+          <div class="flex flex-col gap-0.5 text-[13px] text-ink-secondary">
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+              <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+              <span>User Management</span>
+            </a>
+            <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+              <span class="material-symbols-outlined text-[17px]">settings</span>
+              <span>Settings</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Single Bottom Account Card (No duplicate in header) -->
+      <div class="pt-3 border-t border-border">
+        <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+              <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+      <!-- Compact Top Header (No duplicate profile) -->
+      <header class="h-12 px-2 flex items-center justify-between gap-3 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+            <span class="material-symbols-outlined text-[18px]">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap">
+            <span class="hidden sm:inline">Suro Bharati Workspace</span>
+            <span class="material-symbols-outlined text-[14px] hidden sm:inline">chevron_right</span>
+            <span class="font-medium text-ink">Calendar</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="relative hidden sm:block w-60">
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+            <input type="text" placeholder="Search events, tasks..." class="w-full h-8 pl-8 pr-10 text-xs bg-canvas border border-border rounded-md text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-subtle border border-border px-1 py-0.5 rounded">⌘K</kbd>
+          </div>
+          <button type="button" class="w-8 h-8 rounded-md bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:bg-subtle" aria-label="Notifications">
+            <span class="material-symbols-outlined text-[17px]">notifications</span>
+          </button>
+          <button type="button" class="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap transition-colors">
+            <span class="material-symbols-outlined text-[15px]">add</span>
+            <span>Schedule Task</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Rounded White Calendar Workspace Container -->
+      <main class="flex-1 bg-canvas rounded-2xl border border-border p-4 lg:p-5 shadow-card flex flex-col gap-4">
+        <!-- Calendar Toolbar -->
+        <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3 pb-3 border-b border-border">
+          <div class="flex flex-wrap items-center gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">December 2026</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Suro Bharati Sangeet Kala Kendra · 28 scheduled deliverables</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 ml-0 xl:ml-3">
+              <button type="button" class="h-8 px-2.5 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5">
+                <span class="text-ink-secondary">Project:</span><span>All projects</span>
+                <span class="material-symbols-outlined text-[15px] text-ink-secondary">expand_more</span>
+              </button>
+              <button type="button" class="h-8 px-2.5 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5">
+                <span class="text-ink-secondary">Assignee:</span><span>All assignees</span>
+                <span class="material-symbols-outlined text-[15px] text-ink-secondary">expand_more</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5">
+            <!-- Semantic Legend -->
+            <div class="hidden sm:flex items-center gap-3 text-[11px] text-ink-secondary mr-1">
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-pastel-skyInk"></span>Task</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-accent"></span>Milestone</span>
+              <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-danger-dot"></span>Overdue</span>
+            </div>
+
+            <!-- Date Navigation -->
+            <div class="inline-flex items-center rounded-md border border-border bg-canvas shadow-card">
+              <button type="button" class="h-8 px-2 text-ink-secondary hover:bg-subtle rounded-l-md border-r border-border" aria-label="Previous month">
+                <span class="material-symbols-outlined text-[16px]">chevron_left</span>
+              </button>
+              <button type="button" class="h-8 px-3 text-xs font-medium text-ink hover:bg-subtle">Today</button>
+              <button type="button" class="h-8 px-2 text-ink-secondary hover:bg-subtle rounded-r-md border-l border-border" aria-label="Next month">
+                <span class="material-symbols-outlined text-[16px]">chevron_right</span>
+              </button>
+            </div>
+
+            <!-- View Switcher -->
+            <div class="inline-flex items-center p-0.5 rounded-md bg-subtle border border-border text-xs">
+              <button type="button" class="h-7 px-2.5 rounded bg-canvas text-ink font-semibold shadow-card">Month</button>
+              <button type="button" class="h-7 px-2.5 rounded text-ink-secondary hover:text-ink font-medium">Week</button>
+              <button type="button" class="h-7 px-2.5 rounded text-ink-secondary hover:text-ink font-medium">Agenda</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar Matrix + Right-Hand Day Agenda Inspector -->
+        <div class="flex-1 grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch">
+          <!-- 7-Column Calendar Grid (Individual Rounded Day Cards) -->
+          <div class="xl:col-span-9 flex flex-col bg-subtle/40 border border-border rounded-xl p-3">
+            <div class="overflow-x-auto">
+              <div class="min-w-[700px] flex flex-col gap-2">
+                <!-- Weekday Headers -->
+                <div class="grid grid-cols-7 gap-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary px-0.5">
+                  <div class="py-1.5 text-center">Mon</div>
+                  <div class="py-1.5 text-center">Tue</div>
+                  <div class="py-1.5 text-center">Wed</div>
+                  <div class="py-1.5 text-center">Thu</div>
+                  <div class="py-1.5 text-center">Fri</div>
+                  <div class="py-1.5 text-center">Sat</div>
+                  <div class="py-1.5 text-center">Sun</div>
+                </div>
+
+                <!-- Week 1: Nov 30 – Dec 06 -->
+                <div class="grid grid-cols-7 gap-2">
+                  <div class="min-h-[100px] p-2 rounded-xl border border-border/60 bg-subtle/50 text-ink-secondary">
+                    <span class="text-[11px] font-medium tabular-nums">30</span>
+                  </div>
+                  <div onclick="selectDay(&#39;01&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">1</span>
+                  </div>
+                  <div onclick="selectDay(&#39;02&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">2</span>
+                  </div>
+                  <div onclick="selectDay(&#39;03&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">3</span>
+                  </div>
+                  <div onclick="selectDay(&#39;04&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">4</span>
+                  </div>
+                  <div onclick="selectDay(&#39;05&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">5</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Choreograph opening</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-lavender text-pastel-lavenderInk text-[10px] font-medium truncate">Backup website archive</div>
+                  </div>
+                  <div onclick="selectDay(&#39;06&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">6</span>
+                  </div>
+                </div>
+
+                <!-- Week 2: Dec 07 – Dec 13 -->
+                <div class="grid grid-cols-7 gap-2">
+                  <div onclick="selectDay(&#39;07&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">7</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Confirm venue &amp; stage</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-lavender text-pastel-lavenderInk text-[10px] font-medium truncate">Audit broken links</div>
+                  </div>
+                  <div onclick="selectDay(&#39;08&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">8</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-mint text-pastel-mintInk text-[10px] font-medium truncate">Publish exam timetable</div>
+                  </div>
+                  <div onclick="selectDay(&#39;09&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">9</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Finalise vocal repertoire</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Reserve exam halls</div>
+                  </div>
+                  <div onclick="selectDay(&#39;10&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">10</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-lavender text-pastel-lavenderInk text-[10px] font-medium truncate">Create registration form</div>
+                  </div>
+                  <div onclick="selectDay(&#39;11&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">11</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-danger-soft border border-danger-border text-danger text-[10px] font-medium truncate">Overdue: Collect costumes</div>
+                  </div>
+                  <div onclick="selectDay(&#39;12&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">12</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Dance practical marking</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-mint text-pastel-mintInk text-[10px] font-medium truncate">Open admission form</div>
+                  </div>
+                  <div onclick="selectDay(&#39;13&#39;)" class="min-h-[100px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">13</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Allocate examiners</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+2 more</span>
+                  </div>
+                </div>
+
+                <!-- Week 3: Dec 14 – Dec 20 (Contains Today = 16) -->
+                <div class="grid grid-cols-7 gap-2">
+                  <div onclick="selectDay(&#39;14&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">14</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Publish exam timetable</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-danger-soft text-danger text-[10px] font-medium truncate">Overdue: Reconcile pay</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+2 more</span>
+                  </div>
+                  <div onclick="selectDay(&#39;15&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">15</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Audition interviews</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-danger-soft text-danger text-[10px] font-medium truncate">Overdue: Review list</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+2 more</span>
+                  </div>
+                  <!-- TODAY: 16 Dec -->
+                  <div onclick="selectDay(&#39;16&#39;)" class="min-h-[104px] p-2 rounded-xl border border-accent bg-accent-soft/60 shadow-card cursor-pointer flex flex-col gap-1">
+                    <div class="flex items-center justify-between">
+                      <span class="w-5 h-5 rounded-full bg-accent text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">16</span>
+                      <span class="text-[10px] font-semibold text-accent">Today</span>
+                    </div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Open admission form</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-danger-soft text-danger text-[10px] font-medium truncate">Overdue: Reconcile pay</div>
+                    <span class="text-[10px] font-semibold text-accent px-1">+3 more</span>
+                  </div>
+                  <div onclick="selectDay(&#39;17&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">17</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Publish artist call sheet</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-danger-soft text-danger text-[10px] font-medium truncate">Overdue: Incomplete</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+3 more</span>
+                  </div>
+                  <!-- Milestone Day: 18 Dec -->
+                  <div onclick="selectDay(&#39;18&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">18</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-accent text-white text-[10px] font-semibold truncate">Due: Website Automation</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Lighting cue notes</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+4 more</span>
+                  </div>
+                  <div onclick="selectDay(&#39;19&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">19</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Print hall tickets</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-lavender text-pastel-lavenderInk text-[10px] font-medium truncate">Refresh homepage</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+3 more</span>
+                  </div>
+                  <div onclick="selectDay(&#39;20&#39;)" class="min-h-[104px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">20</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Allocate examiners</div>
+                    <span class="text-[10px] font-medium text-ink-secondary px-1">+2 more</span>
+                  </div>
+                </div>
+
+                <!-- Week 4: Dec 21 – Dec 27 -->
+                <div class="grid grid-cols-7 gap-2">
+                  <div onclick="selectDay(&#39;21&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors flex flex-col gap-1">
+                    <span class="text-[11px] font-semibold text-ink tabular-nums">21</span>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-sky text-pastel-skyInk text-[10px] font-medium truncate">Finalise vocal repertoire</div>
+                    <div class="px-1.5 py-0.5 rounded-md bg-pastel-mint text-pastel-mintInk text-[10px] font-medium truncate">Design certificate</div>
+                  </div>
+                  <div onclick="selectDay(&#39;22&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">22</span>
+                  </div>
+                  <div onclick="selectDay(&#39;23&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">23</span>
+                  </div>
+                  <div onclick="selectDay(&#39;24&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">24</span>
+                  </div>
+                  <div onclick="selectDay(&#39;25&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">25</span>
+                  </div>
+                  <div onclick="selectDay(&#39;26&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">26</span>
+                  </div>
+                  <div onclick="selectDay(&#39;27&#39;)" class="min-h-[96px] p-2 rounded-xl border border-border bg-canvas shadow-card hover:border-accent/40 cursor-pointer transition-colors">
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">27</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right-Hand Day Agenda Inspector -->
+          <aside aria-label="Selected Day Agenda" class="xl:col-span-3 rounded-xl border border-border bg-subtle/40 p-4 flex flex-col justify-between gap-4">
+            <div class="flex flex-col gap-3">
+              <div class="flex items-center justify-between border-b border-border pb-3">
+                <div>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-accent">Selected Day</span>
+                  <h2 id="agenda-date" class="text-sm font-semibold text-ink mt-0.5">Wed, Dec 16 · Today</h2>
+                </div>
+                <span id="agenda-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-canvas border border-border text-ink tabular-nums">5 items</span>
+              </div>
+
+              <div id="agenda-list" class="flex flex-col gap-2 text-xs">
+                <div class="p-2.5 rounded-lg bg-canvas border border-border shadow-card flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Open online admission form</span>
+                    <span class="w-2 h-2 rounded-full bg-pastel-skyInk shrink-0"></span>
+                  </div>
+                  <span class="text-[11px] text-ink-secondary">Academic Enrollment · Meera Iyer</span>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-canvas border border-border shadow-card flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Verify student eligibility list</span>
+                    <span class="w-2 h-2 rounded-full bg-pastel-skyInk shrink-0"></span>
+                  </div>
+                  <span class="text-[11px] text-ink-secondary">Admissions · Ananya Rao</span>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-canvas border border-border shadow-card flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink">Prepare volunteer briefing notes</span>
+                    <span class="w-2 h-2 rounded-full bg-pastel-lavenderInk shrink-0"></span>
+                  </div>
+                  <span class="text-[11px] text-ink-secondary">Annual Recital · Rohan Deshmukh</span>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-danger-soft/70 border border-danger-border flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-danger">Reconcile fee payments</span>
+                    <span class="text-[10px] font-semibold text-danger">Overdue</span>
+                  </div>
+                  <span class="text-[11px] text-ink-secondary">Fee Ledger &amp; Receipts</span>
+                </div>
+
+                <div class="p-2.5 rounded-lg bg-danger-soft/70 border border-danger-border flex flex-col gap-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-danger">Collect costume inventory</span>
+                    <span class="text-[10px] font-semibold text-danger">Overdue</span>
+                  </div>
+                  <span class="text-[11px] text-ink-secondary">Annual Recital · Stage Ops</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="w-full h-9 rounded-md border border-border bg-canvas hover:bg-subtle text-xs font-medium text-ink inline-flex items-center justify-center gap-1.5 shadow-card transition-colors">
+              <span class="material-symbols-outlined text-[15px]">add</span>
+              <span>Add task for this day</span>
+            </button>
+          </aside>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    const daySchedules = {
+      '16': {
+        label: 'Wed, Dec 16 · Today',
+        items: [
+          { title: 'Open online admission form', meta: 'Academic Enrollment · Meera Iyer', type: 'task' },
+          { title: 'Verify student eligibility list', meta: 'Admissions · Ananya Rao', type: 'task' },
+          { title: 'Prepare volunteer briefing notes', meta: 'Annual Recital · Rohan Deshmukh', type: 'task' },
+          { title: 'Reconcile fee payments', meta: 'Fee Ledger & Receipts', type: 'overdue' },
+          { title: 'Collect costume inventory', meta: 'Annual Recital · Stage Ops', type: 'overdue' }
+        ]
+      },
+      '18': {
+        label: 'Fri, Dec 18',
+        items: [
+          { title: 'Project due: Website Automation Development', meta: 'Milestone · All Teams', type: 'milestone' },
+          { title: 'Prepare lighting cue notes', meta: 'Annual Recital · Stage Ops', type: 'task' },
+          { title: 'Prepare dance practical marking sheets', meta: 'Examinations · Ananya Rao', type: 'task' },
+          { title: 'Send reminder emails to registrants', meta: 'Communications · Meera Iyer', type: 'task' },
+          { title: 'R&D follow-up review', meta: 'Website Automation', type: 'overdue' }
+        ]
+      }
+    };
+
+    function selectDay(day) {
+      const data = daySchedules[day] || {
+        label: `Dec ${day}, 2026`,
+        items: [{ title: 'Review scheduled deliverables', meta: 'Suro Bharati Workspace', type: 'task' }]
+      };
+      document.getElementById('agenda-date').textContent = data.label;
+      document.getElementById('agenda-count').textContent = `${data.items.length} ${data.items.length === 1 ? 'item' : 'items'}`;
+      const list = document.getElementById('agenda-list');
+      list.innerHTML = data.items.map(item => {
+        if (item.type === 'overdue') {
+          return `<div class="p-2.5 rounded-lg bg-danger-soft/70 border border-danger-border flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-danger">${item.title}</span>
+              <span class="text-[10px] font-semibold text-danger">Overdue</span>
+            </div>
+            <span class="text-[11px] text-ink-secondary">${item.meta}</span>
+          </div>`;
+        }
+        if (item.type === 'milestone') {
+          return `<div class="p-2.5 rounded-lg bg-accent-soft border border-accent-border flex flex-col gap-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-semibold text-accent">${item.title}</span>
+              <span class="text-[10px] font-semibold text-accent">Milestone</span>
+            </div>
+            <span class="text-[11px] text-ink-secondary">${item.meta}</span>
+          </div>`;
+        }
+        return `<div class="p-2.5 rounded-lg bg-canvas border border-border shadow-card flex flex-col gap-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-ink">${item.title}</span>
+            <span class="w-2 h-2 rounded-full bg-pastel-skyInk shrink-0"></span>
+          </div>
+          <span class="text-[11px] text-ink-secondary">${item.meta}</span>
+        </div>`;
+      }).join('');
+    }
+  </script>
+
+
+</body></html>

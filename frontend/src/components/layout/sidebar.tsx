@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { SearchInput } from "@/components/ui/search-input";
 import { Avatar } from "@/components/ui/avatar-group";
 import { useTheme } from "@/lib/theme";
+import { BrandLogo } from "@/components/brand-logo";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { cn, roleLabel } from "@/lib/utils";
 
@@ -94,14 +95,13 @@ export function Sidebar({
   return (
     <aside className={cn("flex h-screen flex-col bg-sidebar px-2 py-2 transition-[width] duration-200", collapsed ? "w-16" : "w-[236px]")}>
       <div className={cn("flex items-center gap-1.5 px-1 pt-0.5", collapsed && "flex-col items-center justify-center px-0")}>
-        <Link href="/dashboard" className="flex min-w-0 items-center gap-2" onClick={onNavigate}>
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white shadow-[var(--shadow-card)]">PF</span>
-          {!collapsed ? (
-            <span className="flex min-w-0 flex-col">
-              <span className="truncate text-sm font-semibold leading-tight">ProjectFlow</span>
-              <span className="truncate text-[11px] leading-tight text-muted">Suro Bharati</span>
-            </span>
-          ) : null}
+        <Link
+          href="/dashboard"
+          className={cn("flex min-w-0 items-center", collapsed ? "justify-center" : "max-w-[148px]")}
+          onClick={onNavigate}
+          aria-label="ProjectFlow"
+        >
+          <BrandLogo variant={collapsed ? "mark" : "full"} className={collapsed ? undefined : "brand-logo-sidebar"} />
         </Link>
         {onClose ? (
           <Button type="button" variant="ghost" size="icon" className="ml-auto h-[31px] w-[31px] rounded-[6px] lg:hidden" onClick={onClose} aria-label="Close navigation" title="Close navigation">

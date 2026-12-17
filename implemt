@@ -1,0 +1,63 @@
+# ProjectFlow – Professional Sidebar UI/UX Refinement
+
+Improve the existing left sidebar of ProjectFlow using modern enterprise SaaS UI/UX design principles.
+
+## 1. Sidebar Width and Navigation
+
+- Reduce the expanded sidebar width to approximately 230–240px.
+- Use a collapsed sidebar width of 60–64px.
+- Reduce navigation button height to approximately 36–38px.
+- Reduce excessive horizontal and vertical padding.
+- Maintain consistent 6px border radius.
+- Use 17–18px navigation icons and 13–14px font sizes.
+- Keep icons and navigation labels properly aligned.
+- Maintain subtle, professional hover and active states.
+- Preserve enough spacing for readability without wasting screen space.
+
+## 2. Sidebar Scrolling
+
+- Make only the navigation section vertically scrollable.
+- Replace the thick native scrollbar with a thin, modern 4px scrollbar.
+- Use a transparent scrollbar track and subtle neutral scrollbar thumb.
+- Show the scrollbar only when necessary or during interaction.
+- Remove outdated scrollbar arrow buttons where supported.
+- Prevent unnecessary horizontal scrolling.
+- Keep the logo and search section at the top.
+- Keep the theme switcher and user profile section anchored at the bottom.
+- Ensure every navigation item remains accessible on smaller laptop screens.
+
+## 3. Modern Sidebar Show/Hide Button
+
+Replace the existing double-chevron collapse button with modern Lucide React icons:
+
+- PanelLeftClose when the sidebar is expanded.
+- PanelLeftOpen when the sidebar is collapsed.
+
+Use a compact icon button with:
+
+- 30–32px dimensions.
+- Subtle hover background.
+- 6px border radius.
+- Accessible tooltip displaying “Collapse sidebar” or “Expand sidebar”.
+- Smooth 150–200ms transition.
+- Proper keyboard accessibility.
+
+When collapsed, display navigation icons with tooltips instead of text labels.
+
+Preserve the sidebar's expanded or collapsed preference after page refresh.
+
+## 4. Responsive Behaviour
+
+- Desktop: expanded or collapsed sidebar.
+- Tablet: compact sidebar or navigation drawer.
+- Mobile: hidden sidebar with a hamburger menu.
+- Automatically adjust the main content width when the sidebar expands or collapses.
+- Prevent layout shifting, overlapping elements and content clipping.
+
+## 5. Strict Restrictions
+
+Preserve the existing colour palette, branding, navigation links, routes, permissions, theme switcher and all application functionality.
+
+Do not modify backend logic.
+
+Implement the actual sidebar refinements and verify the result across desktop, laptop, tablet and mobile screen sizes.
