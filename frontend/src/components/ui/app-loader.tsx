@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 
 const SLOW_AFTER_MS = 6000;
 
-function LoaderMark({ spinning }: { spinning: boolean }) {
+export function LoaderMark({ spinning }: { spinning: boolean }) {
   return (
     <div className="app-loader-orbit" aria-hidden="true">
       <svg className={spinning ? "app-loader-ring" : "app-loader-ring app-loader-ring-still"} viewBox="0 0 88 88">
