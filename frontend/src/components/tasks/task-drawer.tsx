@@ -12,7 +12,9 @@ import { PriorityBadge } from "@/components/ui/priority-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { AvatarGroup } from "@/components/ui/avatar-group";
 import { AssigneeSelect } from "@/components/ui/assignee-select";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
 import { API_URL } from "@/lib/api";
 import { formatBytes, formatDate, formatDateTime } from "@/lib/utils";
 
@@ -39,15 +41,22 @@ type TaskDetail = {
 };
 
 export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | null; onClose: () => void; onChanged?: () => void }) {
-  const { request, role } = useApi();
+  const { request, role, user } = useApi();
+  const usersQuery = useApiQuery<{ id: string; name: string; role: string; status: string }[]>(
+    ["users", "assignable"],
+    taskId ? "/api/users?pageSize=100&status=ACTIVE" : null,
+    { staleTime: 60_000 },
+  );
   const [task, setTask] = useState<TaskDetail | null>(null);
   const [comment, setComment] = useState("");
   const [feedback, setFeedback] = useState("");
   const [subtask, setSubtask] = useState("");
-  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [allocatedIds, setAllocatedIds] = useState<string[]>([]);
   const [assigneeIds, setAssigneeIds] = useState<string[]>([]);
   const [updates, setUpdates] = useState<any[]>([]);
   const [saving, setSaving] = useState(false);
+  const [assigning, setAssigning] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   async function load() {
     if (!taskId) return;
@@ -55,7 +64,7 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
     setTask(data);
     setAssigneeIds(data.assignees.map((item) => item.user.id));
     const project = await request<any>(`/api/projects/${data.project.id}`);
-    setMembers((project.members ?? []).map((member: any) => member.user));
+    setAllocatedIds((project.members ?? []).map((member: any) => member.user.id));
     setUpdates(await request<any[]>(`/api/progress?taskId=${taskId}`));
   }
 
@@ -93,7 +102,32 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
     }
   }
 
-  const canReview = role === "ADMIN" || role === "PROJECT_MANAGER";
+  const canReview = role === "ADMIN" || (role === "PROJECT_MANAGER" && task?.project.managerId === user?.id);
+  const allocated = new Set(allocatedIds);
+  const members = (usersQuery.data ?? [])
+    .filter((person) => person.status === "ACTIVE" && (role === "ADMIN" ? person.role === "PROJECT_MANAGER" || person.role === "TEAM_MEMBER" : person.role === "TEAM_MEMBER"))
+    .map((person) => ({ id: person.id, name: person.name, role: person.role, allocated: allocated.has(person.id) }));
+  const missingAssignees = members.filter((member) => assigneeIds.includes(member.id) && !member.allocated);
+
+  async function saveAssignees(addMissingMembers: boolean) {
+    if (!task) return;
+    if (!assigneeIds.length) {
+      toast.error("Select at least one assignee");
+      return;
+    }
+    setAssigning(true);
+    try {
+      await request(`/api/tasks/${task.id}/assign`, { method: "POST", body: JSON.stringify({ assigneeIds, addMissingMembers }) });
+      toast.success("Assignees updated");
+      setConfirmOpen(false);
+      onChanged?.();
+      await load();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not update assignees");
+    } finally {
+      setAssigning(false);
+    }
+  }
 
   async function openAttachment(attachmentId: string) {
     if (!task) return;
@@ -189,19 +223,30 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
                       variant="outline"
                       size="sm"
                       className="mt-2"
-                      onClick={async () => {
+                      loading={assigning}
+                      onClick={() => {
                         if (!assigneeIds.length) {
                           toast.error("Select at least one assignee");
                           return;
                         }
-                        await request(`/api/tasks/${task.id}/assign`, { method: "POST", body: JSON.stringify({ assigneeIds }) });
-                        toast.success("Assignees updated");
-                        onChanged?.();
-                        await load();
+                        if (missingAssignees.length) {
+                          setConfirmOpen(true);
+                          return;
+                        }
+                        void saveAssignees(false);
                       }}
                     >
                       Save assignees
                     </Button>
+                    <ConfirmDialog
+                      open={confirmOpen}
+                      onOpenChange={setConfirmOpen}
+                      title="Add assignees to this project?"
+                      description={`${missingAssignees.map((member) => member.name).join(", ")} ${missingAssignees.length === 1 ? "is" : "are"} not allocated to this project. Add ${missingAssignees.length === 1 ? "this person" : "these people"} and assign the task?`}
+                      confirmLabel="Add and assign"
+                      loading={assigning}
+                      onConfirm={() => saveAssignees(true)}
+                    />
                   </>
                 ) : (
                   <p className="text-sm text-muted">{task.assignees.map((item) => item.user.name).join(", ") || "Unassigned"}</p>

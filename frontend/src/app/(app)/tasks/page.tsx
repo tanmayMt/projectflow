@@ -27,6 +27,11 @@ function TasksPageInner() {
   const debouncedQ = useDebouncedValue(q);
 
   useEffect(() => {
+    const next = search.get("task");
+    if (next) setTaskId(next);
+  }, [search]);
+
+  useEffect(() => {
     sessionStorage.setItem("projectflow.tasks.q", q);
     sessionStorage.setItem("projectflow.tasks.status", status);
     sessionStorage.setItem("projectflow.tasks.priority", priority);

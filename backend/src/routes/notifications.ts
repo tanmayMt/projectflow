@@ -3,6 +3,7 @@ import { prisma } from "../lib/prisma";
 import { ok, pagination, param } from "../lib/http";
 import { notFound } from "../lib/errors";
 import { requireAuth } from "../middleware/auth";
+import { checkDeadlineReminders } from "../lib/reminders";
 
 export const notificationsRouter = Router();
 notificationsRouter.use(requireAuth);
@@ -12,6 +13,7 @@ notificationsRouter.get("/", async (req, res, next) => {
     const { page, pageSize, skip, take } = pagination(req.query as Record<string, unknown>);
     const unreadOnly = String(req.query.unread ?? "") === "true";
     const where = { userId: req.user!.id, ...(unreadOnly ? { read: false } : {}) };
+    await checkDeadlineReminders(req.user!.id);
     const [items, total, unreadCount] = await Promise.all([
       prisma.notification.findMany({ where, orderBy: { createdAt: "desc" }, skip, take }),
       prisma.notification.count({ where }),

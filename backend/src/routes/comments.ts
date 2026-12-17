@@ -10,29 +10,12 @@ import { sanitizeText } from "../lib/sanitize";
 import { assertProjectAccess } from "../lib/permissions";
 import { logActivity } from "../lib/activity";
 import { notifyUsers } from "../lib/notify";
+import { resolveProjectMentions } from "../lib/mentions";
 import { upload } from "../middleware/upload";
 import { storeFile } from "../lib/storage";
 
 export const commentsRouter = Router();
 commentsRouter.use(requireAuth);
-
-async function resolveMentions(content: string, projectId: string) {
-  const matches = [...content.matchAll(/@([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z][A-Za-z .'-]{1,60})/g)];
-  if (!matches.length) return [] as string[];
-  const members = await prisma.projectMember.findMany({
-    where: { projectId },
-    include: { user: { select: { id: true, name: true, email: true } } },
-  });
-  const ids = new Set<string>();
-  for (const match of matches) {
-    const token = match[1].trim().toLowerCase();
-    const found = members.find(
-      (m) => m.user.email.toLowerCase() === token || m.user.name.toLowerCase() === token || m.user.name.toLowerCase().startsWith(token),
-    );
-    if (found) ids.add(found.user.id);
-  }
-  return [...ids];
-}
 
 commentsRouter.get("/task/:taskId", async (req, res, next) => {
   try {
@@ -70,7 +53,7 @@ commentsRouter.post("/", validate(commentSchema), async (req, res, next) => {
     if (!task) throw notFound("Task not found");
     await assertProjectAccess(req.user!, task.projectId);
     const content = sanitizeText(body.content);
-    const mentions = await resolveMentions(content, task.projectId);
+    const mentions = await resolveProjectMentions(content, task.projectId);
     const comment = await prisma.taskComment.create({
       data: {
         taskId: body.taskId,
@@ -103,6 +86,7 @@ commentsRouter.post("/", validate(commentSchema), async (req, res, next) => {
           projectId: task.projectId,
           taskId: task.id,
           href: `/tasks?task=${task.id}`,
+          dedupeKey: `comment-reply:${comment.id}`,
           excludeUserId: req.user!.id,
         });
       }
@@ -116,6 +100,7 @@ commentsRouter.post("/", validate(commentSchema), async (req, res, next) => {
       projectId: task.projectId,
       taskId: task.id,
       href: `/tasks?task=${task.id}`,
+      dedupeKey: `comment-mention:${comment.id}`,
       excludeUserId: req.user!.id,
     });
 

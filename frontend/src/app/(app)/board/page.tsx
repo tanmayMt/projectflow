@@ -15,14 +15,13 @@ import { useApiQuery } from "@/hooks/use-api-query";
 import { invalidateTaskViews } from "@/lib/query-client";
 
 export default function BoardPage() {
-  const { role } = useApi();
+  const { role, user } = useApi();
   const queryClient = useQueryClient();
   const [projectId, setProjectId] = useState("");
   const [assigneeId, setAssigneeId] = useState("");
   const [priority, setPriority] = useState("");
   const [taskId, setTaskId] = useState<string | null>(null);
   const [createOpen, setCreateOpen] = useState(false);
-  const canCreate = role === "ADMIN" || role === "PROJECT_MANAGER";
 
   const params = new URLSearchParams({ pageSize: "300", view: "board" });
   if (projectId) params.set("projectId", projectId);
@@ -35,6 +34,8 @@ export default function BoardPage() {
   const membersQuery = useApiQuery<any[]>(["users", "options"], "/api/users?pageSize=50", { staleTime: 60_000 });
   const tasks = tasksQuery.data ?? [];
   const projects = projectsQuery.data ?? [];
+  const manageableProjects = role === "ADMIN" ? projects : projects.filter((project) => project.managerId === user?.id);
+  const canCreate = manageableProjects.length > 0;
   const members = membersQuery.data ?? [];
 
   function setTasks(updater: React.SetStateAction<any[]>) {
@@ -95,14 +96,14 @@ export default function BoardPage() {
       <TaskBoard
         tasks={tasks}
         setTasks={setTasks}
-        projects={projects}
+        projects={manageableProjects}
         canCreate={canCreate}
-        defaultProjectId={projectId || projects[0]?.id}
+        defaultProjectId={projectId && manageableProjects.some((project) => project.id === projectId) ? projectId : manageableProjects[0]?.id}
         onOpen={setTaskId}
         onReload={reload}
       />
       <LazyTaskDrawer taskId={taskId} onClose={() => setTaskId(null)} onChanged={reload} />
-      <CreateTaskDialog open={createOpen} onOpenChange={setCreateOpen} projects={projects} defaultProjectId={projectId || projects[0]?.id} onCreated={reload} />
+      <CreateTaskDialog open={createOpen} onOpenChange={setCreateOpen} projects={manageableProjects} defaultProjectId={projectId && manageableProjects.some((project) => project.id === projectId) ? projectId : manageableProjects[0]?.id} onCreated={reload} />
     </div>
   );
 }

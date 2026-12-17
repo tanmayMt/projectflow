@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { AssigneeSelect } from "@/components/ui/assignee-select";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
@@ -44,6 +45,7 @@ export default function ProjectsPage() {
     name: "",
     description: "",
     managerId: "",
+    memberIds: [] as string[],
     startDate: "",
     endDate: "",
     priority: "MEDIUM",
@@ -54,10 +56,12 @@ export default function ProjectsPage() {
   if (status) params.set("status", status);
   if (priority) params.set("priority", priority);
   const projectsQuery = useApiQuery<Project[]>(["projects", "list", debouncedQ, status, priority, sort], `/api/projects?${params.toString()}`);
-  const usersQuery = useApiQuery<{ id: string; name: string; role: string }[]>(["users", "options"], user?.id ? "/api/users?pageSize=50" : null, { staleTime: 60_000 });
+  const usersQuery = useApiQuery<{ id: string; name: string; role: string; status: string }[]>(["users", "managers"], user?.id ? "/api/users?pageSize=100&status=ACTIVE&role=PROJECT_MANAGER" : null, { staleTime: 60_000 });
+  const membersQuery = useApiQuery<{ id: string; name: string; role: string; status: string }[]>(["users", "allocatable"], user?.id ? "/api/users?pageSize=100&status=ACTIVE&role=TEAM_MEMBER" : null, { staleTime: 60_000 });
   const items = projectsQuery.data ?? [];
   const loading = projectsQuery.isLoading && !projectsQuery.data;
-  const managers = (usersQuery.data ?? []).filter((item) => item.role !== "TEAM_MEMBER");
+  const managers = (usersQuery.data ?? []).filter((item) => item.role === "PROJECT_MANAGER" && item.status === "ACTIVE" && (role === "ADMIN" || item.id === user?.id));
+  const teamMembers = (membersQuery.data ?? []).filter((item) => item.role === "TEAM_MEMBER" && item.status === "ACTIVE");
 
   async function load() {
     await queryClient.invalidateQueries({ queryKey: ["projects"] });
@@ -76,7 +80,7 @@ export default function ProjectsPage() {
 
   async function createProject(event: FormEvent) {
     event.preventDefault();
-    const managerId = form.managerId || user?.id || "";
+    const managerId = form.managerId || (role === "PROJECT_MANAGER" ? user?.id : "") || "";
     if (!form.name.trim() || !form.description.trim() || !managerId || !form.startDate || !form.endDate) {
       setFormError("Name, description, manager and dates are required.");
       return;
@@ -85,9 +89,10 @@ export default function ProjectsPage() {
     setCreating(true);
     setFormError("");
     try {
-      await request("/api/projects", { method: "POST", body: JSON.stringify({ ...form, managerId }) });
+      await request("/api/projects", { method: "POST", body: JSON.stringify({ ...form, managerId, memberIds: form.memberIds }) });
       toast.success("Project created");
       setOpen(false);
+      setForm({ name: "", description: "", managerId: "", memberIds: [], startDate: "", endDate: "", priority: "MEDIUM", status: "PLANNING" });
       await load();
     } catch (error) {
       setFormError(error instanceof Error ? error.message : "Could not create project");
@@ -122,10 +127,20 @@ export default function ProjectsPage() {
                   <div className="space-y-1">
                     <Label required>Manager</Label>
                     <SearchableSelect
-                      value={form.managerId || user?.id || ""}
+                      value={form.managerId || (role === "PROJECT_MANAGER" ? user?.id ?? "" : "")}
                       onChange={(managerId) => setForm({ ...form, managerId })}
                       placeholder="Select manager"
                       options={managers.map((manager) => ({ value: manager.id, label: manager.name }))}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label>Team members</Label>
+                    <AssigneeSelect
+                      members={teamMembers.map((member) => ({ id: member.id, name: member.name, role: member.role }))}
+                      value={form.memberIds}
+                      onChange={(memberIds) => setForm({ ...form, memberIds })}
+                      searchPlaceholder="Search team members"
+                      emptyLabel="No active team members available."
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">

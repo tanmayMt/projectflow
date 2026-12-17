@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import {
+  AccountStatus,
   ActivityAction,
   NotificationType,
   Priority,
@@ -14,9 +15,16 @@ import { validate } from "../middleware/validate";
 import { requireAuth } from "../middleware/auth";
 import { sanitizeOptional, sanitizeText } from "../lib/sanitize";
 import { logActivity } from "../lib/activity";
-import { notifyUsers } from "../lib/notify";
+import { notifyProjectAllocation, notifyUsers } from "../lib/notify";
 import { nextTaskCode } from "../lib/sequence";
-import { accessibleProjectIds, assertProjectAccess, assertProjectManage, isAdmin } from "../lib/permissions";
+import {
+  accessibleProjectIds,
+  assertAssignableUsers,
+  assertProjectAccess,
+  assertProjectManage,
+  ensureProjectAssignees,
+  isAdmin,
+} from "../lib/permissions";
 import { recomputeProjectProgress } from "../lib/progress";
 import { isOverdue } from "../lib/reminders";
 import { upload } from "../middleware/upload";
@@ -112,6 +120,7 @@ const createSchema = z.object({
   description: z.string().min(1),
   projectId: z.string().min(1),
   assigneeIds: z.array(z.string()).default([]),
+  addMissingMembers: z.boolean().optional(),
   startDate: z.string().optional().nullable(),
   dueDate: z.string().optional().nullable(),
   priority: z.nativeEnum(Priority).default(Priority.MEDIUM),
@@ -136,11 +145,8 @@ tasksRouter.post("/", validate(createSchema), async (req, res, next) => {
       throw badRequest("Task deadline cannot be earlier than the start date");
     }
 
-    const members = await prisma.projectMember.findMany({ where: { projectId: body.projectId } });
-    const memberIds = new Set(members.map((m) => m.userId));
-    for (const id of body.assigneeIds) {
-      if (!memberIds.has(id)) throw badRequest("Assignees must be members of the project");
-    }
+    await assertAssignableUsers(req.user!, body.assigneeIds);
+    const addedMembers = await ensureProjectAssignees(body.projectId, body.assigneeIds, Boolean(body.addMissingMembers));
 
     const taskCode = await nextTaskCode();
     const task = await prisma.$transaction(async (tx) => {
@@ -174,8 +180,17 @@ tasksRouter.post("/", validate(createSchema), async (req, res, next) => {
       taskId: task.id,
       summary: `${req.user!.name} created task ${task.taskCode}`,
     });
+    if (addedMembers.length) {
+      const project = await prisma.project.findUnique({ where: { id: task.projectId }, select: { name: true } });
+      await notifyProjectAllocation({
+        userIds: addedMembers,
+        projectId: task.projectId,
+        projectName: project?.name ?? task.project.name,
+        excludeUserId: req.user!.id,
+      });
+    }
     if (body.assigneeIds.length) {
-      await logActivity({
+      const assignment = await logActivity({
         actorId: req.user!.id,
         action: ActivityAction.TASK_ASSIGNED,
         entityType: "Task",
@@ -192,6 +207,7 @@ tasksRouter.post("/", validate(createSchema), async (req, res, next) => {
         projectId: task.projectId,
         taskId: task.id,
         href: `/tasks?task=${task.id}`,
+        dedupeKey: `task-assigned:${assignment.id}`,
         excludeUserId: req.user!.id,
       });
     }
@@ -224,7 +240,17 @@ tasksRouter.get("/:id", async (req, res, next) => {
   }
 });
 
-const updateSchema = createSchema.partial().extend({
+const updateSchema = z.object({
+  title: z.string().min(2).max(160).optional(),
+  description: z.string().min(1).optional(),
+  projectId: z.string().min(1).optional(),
+  assigneeIds: z.array(z.string()).optional(),
+  addMissingMembers: z.boolean().optional(),
+  startDate: z.string().optional().nullable(),
+  dueDate: z.string().optional().nullable(),
+  priority: z.nativeEnum(Priority).optional(),
+  status: z.nativeEnum(TaskStatus).optional(),
+  estimatedHours: z.number().min(0).optional(),
   actualHours: z.number().min(0).optional(),
   progress: z.number().min(0).max(100).optional(),
 });
@@ -238,13 +264,15 @@ tasksRouter.patch("/:id", validate(updateSchema), async (req, res, next) => {
     const body = req.body as z.infer<typeof updateSchema>;
 
     const isAssignee = existing.assignees.some((a) => a.userId === req.user!.id);
-    const canManage = isAdmin(req.user!) || (req.user!.role === Role.PROJECT_MANAGER);
-    if (!canManage) {
-      await assertProjectManage(req.user!, existing.projectId).catch(() => {
-        if (!isAssignee) throw forbidden();
-      });
+    let canManage = false;
+    try {
+      await assertProjectManage(req.user!, existing.projectId);
+      canManage = true;
+    } catch (error) {
+      if (!isAssignee) throw error;
     }
     if (req.user!.role === Role.TEAM_MEMBER && !isAssignee) throw forbidden();
+    if (body.assigneeIds) throw forbidden("Use task assignment to change assignees");
 
     const startDate = body.startDate === undefined ? existing.startDate : body.startDate ? new Date(body.startDate) : null;
     const dueDate = body.dueDate === undefined ? existing.dueDate : body.dueDate ? new Date(body.dueDate) : null;
@@ -295,6 +323,27 @@ tasksRouter.patch("/:id", validate(updateSchema), async (req, res, next) => {
         summary: `${req.user!.name} updated ${task.taskCode}`,
       });
     }
+    const dueChanged =
+      body.dueDate !== undefined &&
+      (existing.dueDate?.getTime() ?? null) !== (task.dueDate?.getTime() ?? null);
+    const priorityChanged = Boolean(body.priority && body.priority !== existing.priority);
+    if (dueChanged || priorityChanged) {
+      const changes = [
+        dueChanged ? `deadline ${task.dueDate ? task.dueDate.toISOString().slice(0, 10) : "cleared"}` : null,
+        priorityChanged ? `priority ${task.priority}` : null,
+      ].filter(Boolean);
+      await notifyUsers({
+        userIds: [...existing.assignees.map((assignee) => assignee.userId), task.project.managerId],
+        type: NotificationType.GENERAL,
+        title: dueChanged && priorityChanged ? "Task deadline and priority updated" : dueChanged ? "Task deadline updated" : "Task priority updated",
+        message: `${task.taskCode} ${changes.join(" and ")} changed.`,
+        projectId: task.projectId,
+        taskId: task.id,
+        href: `/tasks?task=${task.id}`,
+        dedupeKey: `task-change:${task.id}:${task.updatedAt.toISOString()}`,
+        excludeUserId: req.user!.id,
+      });
+    }
     await recomputeProjectProgress(task.projectId);
     return ok(res, withOverdue(task));
   } catch (error) {
@@ -324,7 +373,10 @@ tasksRouter.delete("/:id", async (req, res, next) => {
   }
 });
 
-const assignSchema = z.object({ assigneeIds: z.array(z.string()).min(1) });
+const assignSchema = z.object({
+  assigneeIds: z.array(z.string()).min(1),
+  addMissingMembers: z.boolean().optional(),
+});
 
 tasksRouter.post("/:id/assign", validate(assignSchema), async (req, res, next) => {
   try {
@@ -332,12 +384,9 @@ tasksRouter.post("/:id/assign", validate(assignSchema), async (req, res, next) =
     const task = await prisma.task.findUnique({ where: { id }, include: { assignees: true } });
     if (!task) throw notFound("Task not found");
     await assertProjectManage(req.user!, task.projectId);
-    const { assigneeIds } = req.body as z.infer<typeof assignSchema>;
-    const members = await prisma.projectMember.findMany({ where: { projectId: task.projectId } });
-    const memberIds = new Set(members.map((m) => m.userId));
-    for (const userId of assigneeIds) {
-      if (!memberIds.has(userId)) throw badRequest("Assignees must be members of the project");
-    }
+    const { assigneeIds, addMissingMembers } = req.body as z.infer<typeof assignSchema>;
+    await assertAssignableUsers(req.user!, assigneeIds);
+    const addedMembers = await ensureProjectAssignees(task.projectId, assigneeIds, Boolean(addMissingMembers));
     const previous = new Set(task.assignees.map((a) => a.userId));
     await prisma.$transaction([
       prisma.taskAssignee.deleteMany({ where: { taskId: id } }),
@@ -346,7 +395,16 @@ tasksRouter.post("/:id/assign", validate(assignSchema), async (req, res, next) =
     const updated = await prisma.task.findUnique({ where: { id }, include: taskInclude });
     const added = assigneeIds.filter((userId) => !previous.has(userId));
     const reassigned = previous.size > 0 && added.length > 0;
-    await logActivity({
+    if (addedMembers.length) {
+      const project = await prisma.project.findUnique({ where: { id: task.projectId }, select: { name: true } });
+      await notifyProjectAllocation({
+        userIds: addedMembers,
+        projectId: task.projectId,
+        projectName: project?.name ?? "a project",
+        excludeUserId: req.user!.id,
+      });
+    }
+    const assignment = await logActivity({
       actorId: req.user!.id,
       action: reassigned ? ActivityAction.TASK_REASSIGNED : ActivityAction.TASK_ASSIGNED,
       entityType: "Task",
@@ -363,6 +421,7 @@ tasksRouter.post("/:id/assign", validate(assignSchema), async (req, res, next) =
       projectId: task.projectId,
       taskId: id,
       href: `/tasks?task=${id}`,
+      dedupeKey: `task-assigned:${assignment.id}`,
       excludeUserId: req.user!.id,
     });
     return ok(res, withOverdue(updated!));
@@ -440,14 +499,23 @@ tasksRouter.post("/:id/submit-review", async (req, res, next) => {
       taskId: id,
       summary: `${req.user!.name} submitted ${task.taskCode} for review`,
     });
+    const reviewerIds = [task.project.managerId];
+    if (task.project.managerId === req.user!.id) {
+      const admins = await prisma.user.findMany({
+        where: { role: Role.ADMIN, status: AccountStatus.ACTIVE },
+        select: { id: true },
+      });
+      reviewerIds.push(...admins.map((admin) => admin.id));
+    }
     await notifyUsers({
-      userIds: [task.project.managerId],
+      userIds: reviewerIds,
       type: NotificationType.TASK_SUBMITTED_FOR_REVIEW,
       title: "Task submitted for review",
       message: `${task.taskCode} “${task.title}” is waiting for review.`,
       projectId: task.projectId,
       taskId: id,
       href: `/tasks?task=${id}`,
+      dedupeKey: `task-submit:${id}:${updated.updatedAt.toISOString()}`,
       excludeUserId: req.user!.id,
     });
     return ok(res, withOverdue(updated));
@@ -515,6 +583,7 @@ tasksRouter.post(
         projectId: task.projectId,
         taskId: id,
         href: `/tasks?task=${id}`,
+        dedupeKey: `task-review:${id}:${updated.reviewedAt?.toISOString() ?? updated.updatedAt.toISOString()}`,
         excludeUserId: req.user!.id,
       });
       return ok(res, withOverdue(updated));

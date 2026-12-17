@@ -12,8 +12,9 @@ import { Avatar } from "@/components/ui/avatar-group";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { usePageActionsSlot } from "@/lib/page-actions";
-import { roleLabel } from "@/lib/utils";
+import { formatDateTime, roleLabel } from "@/lib/utils";
 import { queryClient } from "@/lib/query-client";
+import { notificationHref, type AppNotification } from "@/lib/notifications";
 
 type SearchResults = {
   projects: { id: string; name: string }[];
@@ -66,10 +67,10 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
   const [searchOpen, setSearchOpen] = useState(false);
   const debouncedQuery = useDebouncedValue(query, 250);
 
-  const notesQuery = useApiMetaQuery<{ id: string; title: string; message: string; href?: string }[]>(
+  const notesQuery = useApiMetaQuery<AppNotification[]>(
     ["notifications", "header"],
     data?.accessToken ? "/api/notifications?pageSize=8" : null,
-    { staleTime: 20_000 },
+    { staleTime: 5_000, refetchInterval: 15_000, refetchOnWindowFocus: true },
   );
   const searchQuery = useApiQuery<SearchResults>(
     ["search", debouncedQuery],
@@ -202,8 +203,10 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
               size="icon"
               className="relative h-8 w-8 bg-card"
               onClick={() => {
-                setNotesOpen((value) => !value);
+                const next = !notesOpen;
+                setNotesOpen(next);
                 setSearchOpen(false);
+                if (next) void notesQuery.refetch();
               }}
               aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
               aria-expanded={notesOpen}
@@ -211,35 +214,75 @@ export function Header({ onMenu, onLogout }: { onMenu: () => void; onLogout: () 
               <Bell className="h-4 w-4 text-muted" />
               {unread > 0 ? (
                 <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold leading-none text-white">
-                  {unread > 9 ? "9+" : unread}
+                  {unread > 99 ? "99+" : unread}
                 </span>
               ) : null}
             </Button>
             {notesOpen ? (
-              <div className="absolute right-0 z-40 mt-1.5 w-[min(20rem,calc(100vw-1.5rem))] rounded-xl border border-border bg-card p-2 shadow-[var(--shadow-card)]">
-                <div className="mb-1 flex items-center justify-between px-1 py-1">
-                  <p className="text-sm font-medium">Notifications</p>
-                  <button type="button" className="text-[12px] font-medium text-primary hover:underline" onClick={() => go("/notifications")}>
-                    View all
-                  </button>
+              <div className="absolute right-0 z-40 mt-1.5 w-[min(22rem,calc(100vw-1.5rem))] overflow-hidden rounded-xl border border-border bg-card shadow-[var(--shadow-card)] max-md:fixed max-md:inset-x-3 max-md:top-14 max-md:mt-0 max-md:w-auto">
+                <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+                  <p className="text-sm font-medium text-foreground">Notifications</p>
+                  <div className="flex items-center gap-3">
+                    {unread > 0 ? (
+                      <button
+                        type="button"
+                        className="text-[12px] font-medium text-primary hover:underline"
+                        onClick={async () => {
+                          await request("/api/notifications/read-all", { method: "POST" });
+                          await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+                        }}
+                      >
+                        Mark all read
+                      </button>
+                    ) : null}
+                    <button type="button" className="text-[12px] font-medium text-primary hover:underline" onClick={() => go("/notifications")}>
+                      View all
+                    </button>
+                  </div>
                 </div>
-                {notes.length === 0 ? <p className="px-2 py-4 text-sm text-muted">No notifications yet.</p> : null}
-                {notes.map((note) => (
-                  <button
-                    key={note.id}
-                    type="button"
-                    className="block w-full rounded-lg px-2 py-2 text-left hover:bg-secondary"
-                    onClick={async () => {
-                      await request(`/api/notifications/${note.id}/read`, { method: "POST" });
-                      await queryClient.invalidateQueries({ queryKey: ["notifications"] });
-                      setNotesOpen(false);
-                      if (note.href) router.push(note.href);
-                    }}
-                  >
-                    <p className="text-sm font-medium">{note.title}</p>
-                    <p className="text-[12px] text-muted">{note.message}</p>
-                  </button>
-                ))}
+                <div className="max-h-[min(24rem,calc(100vh-6rem))] overflow-y-auto p-1">
+                  {notes.length === 0 ? <p className="px-2 py-4 text-sm text-muted">No notifications yet.</p> : null}
+                  {notes.map((note) => (
+                    <div
+                      key={note.id}
+                      className={`flex items-start gap-2 rounded-lg px-2 py-2 ${note.read ? "" : "bg-secondary/70"}`}
+                    >
+                      <button
+                        type="button"
+                        className="min-w-0 flex-1 text-left"
+                        onClick={async () => {
+                          if (!note.read) {
+                            await request(`/api/notifications/${note.id}/read`, { method: "POST" });
+                            await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+                          }
+                          setNotesOpen(false);
+                          router.push(notificationHref(note));
+                        }}
+                      >
+                        <span className="flex items-start justify-between gap-2">
+                          <span className="text-sm font-medium text-foreground">{note.title}</span>
+                          <span className={`mt-0.5 shrink-0 text-[10px] font-medium uppercase tracking-wide ${note.read ? "text-muted" : "text-primary"}`}>
+                            {note.read ? "Read" : "Unread"}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block text-[12px] text-muted">{note.message}</span>
+                        <span className="mt-1 block text-[11px] text-muted">{formatDateTime(note.createdAt)}</span>
+                      </button>
+                      {!note.read ? (
+                        <button
+                          type="button"
+                          className="shrink-0 pt-0.5 text-[11px] font-medium text-primary hover:underline"
+                          onClick={async () => {
+                            await request(`/api/notifications/${note.id}/read`, { method: "POST" });
+                            await queryClient.invalidateQueries({ queryKey: ["notifications"] });
+                          }}
+                        >
+                          Mark read
+                        </button>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
               </div>
             ) : null}
           </div>

@@ -8,9 +8,16 @@ import { validate } from "../middleware/validate";
 import { requireAuth, requireRoles } from "../middleware/auth";
 import { sanitizeText } from "../lib/sanitize";
 import { logActivity } from "../lib/activity";
-import { notifyUsers } from "../lib/notify";
+import { notifyProjectAllocation, notifyUsers } from "../lib/notify";
 import { nextProjectCode } from "../lib/sequence";
-import { accessibleProjectIds, assertProjectAccess, assertProjectManage, isAdmin } from "../lib/permissions";
+import {
+  accessibleProjectIds,
+  assertActiveProjectManager,
+  assertAllocatableMembers,
+  assertProjectAccess,
+  assertProjectManage,
+  isAdmin,
+} from "../lib/permissions";
 import { recomputeProjectProgress } from "../lib/progress";
 
 export const projectsRouter = Router();
@@ -94,11 +101,11 @@ projectsRouter.post("/", requireRoles(Role.ADMIN, Role.PROJECT_MANAGER), validat
     const endDate = new Date(body.endDate);
     if (endDate < startDate) throw badRequest("Project end date cannot be earlier than the start date");
 
-    const manager = await prisma.user.findUnique({ where: { id: body.managerId } });
-    if (!manager) throw badRequest("Project manager not found");
+    await assertActiveProjectManager(body.managerId);
     if (req.user!.role === Role.PROJECT_MANAGER && body.managerId !== req.user!.id && !isAdmin(req.user!)) {
       throw forbidden("Project managers can assign themselves as manager");
     }
+    await assertAllocatableMembers(body.memberIds.filter((userId) => userId !== body.managerId));
 
     const memberIds = [...new Set([body.managerId, ...body.memberIds])];
     const projectCode = await nextProjectCode();
@@ -132,12 +139,19 @@ projectsRouter.post("/", requireRoles(Role.ADMIN, Role.PROJECT_MANAGER), validat
     });
 
     await notifyUsers({
-      userIds: memberIds,
+      userIds: [project.managerId],
       type: NotificationType.PROJECT_MEMBER_ADDED,
-      title: "Added to a project",
-      message: `You were added to ${project.name}.`,
+      title: "Project assigned",
+      message: `You were assigned as project manager for ${project.name}.`,
       projectId: project.id,
       href: `/projects/${project.id}`,
+      dedupeKey: `project-manager:${project.id}`,
+      excludeUserId: req.user!.id,
+    });
+    await notifyProjectAllocation({
+      userIds: memberIds.filter((userId) => userId !== project.managerId),
+      projectId: project.id,
+      projectName: project.name,
       excludeUserId: req.user!.id,
     });
 
@@ -160,17 +174,35 @@ projectsRouter.get("/:id", async (req, res, next) => {
   }
 });
 
-const updateSchema = createSchema.partial().extend({
+const updateSchema = z.object({
+  name: z.string().min(2).max(120).optional(),
+  description: z.string().min(2).optional(),
+  managerId: z.string().min(1).optional(),
+  memberIds: z.array(z.string()).optional(),
+  startDate: z.string().optional(),
+  endDate: z.string().optional(),
+  priority: z.nativeEnum(Priority).optional(),
+  status: z.nativeEnum(ProjectStatus).optional(),
   archived: z.boolean().optional(),
 });
 
 projectsRouter.patch("/:id", validate(updateSchema), async (req, res, next) => {
   try {
     const id = param(req.params.id);
-    await assertProjectManage(req.user!, id);
+    const managed = await assertProjectManage(req.user!, id);
     const body = req.body as z.infer<typeof updateSchema>;
     if (body.startDate && body.endDate && new Date(body.endDate) < new Date(body.startDate)) {
       throw badRequest("Project end date cannot be earlier than the start date");
+    }
+    const managerChanged = Boolean(body.managerId && body.managerId !== managed.managerId);
+    if (body.managerId) {
+      if (!isAdmin(req.user!)) throw forbidden("Only an administrator can reassign a project manager");
+      await assertActiveProjectManager(body.managerId);
+      await prisma.projectMember.upsert({
+        where: { projectId_userId: { projectId: id, userId: body.managerId } },
+        update: {},
+        create: { projectId: id, userId: body.managerId },
+      });
     }
     const project = await prisma.project.update({
       where: { id },
@@ -194,6 +226,18 @@ projectsRouter.patch("/:id", validate(updateSchema), async (req, res, next) => {
       projectId: project.id,
       summary: `${req.user!.name} updated project ${project.name}`,
     });
+    if (managerChanged && body.managerId) {
+      await notifyUsers({
+        userIds: [body.managerId],
+        type: NotificationType.PROJECT_MEMBER_ADDED,
+        title: "Project assigned",
+        message: `You were assigned as project manager for ${project.name}.`,
+        projectId: project.id,
+        href: `/projects/${project.id}`,
+        dedupeKey: `project-manager:${project.id}:${body.managerId}:${managed.managerId}`,
+        excludeUserId: req.user!.id,
+      });
+    }
     return ok(res, project);
   } catch (error) {
     next(error);
@@ -252,28 +296,34 @@ projectsRouter.post("/:id/members", validate(memberSchema), async (req, res, nex
     const { userId } = req.body as z.infer<typeof memberSchema>;
     const user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw notFound("User not found");
+    await assertAllocatableMembers([userId]);
+    const existing = await prisma.projectMember.findUnique({
+      where: { projectId_userId: { projectId: id, userId } },
+    });
     const member = await prisma.projectMember.upsert({
       where: { projectId_userId: { projectId: id, userId } },
       update: {},
       create: { projectId: id, userId },
       include: { user: { select: { id: true, name: true, email: true, image: true, role: true } } },
     });
-    await logActivity({
-      actorId: req.user!.id,
-      action: ActivityAction.PROJECT_MEMBER_ADDED,
-      entityType: "ProjectMember",
-      entityId: member.id,
-      projectId: id,
-      summary: `${req.user!.name} added ${user.name} to the project`,
-    });
-    await notifyUsers({
-      userIds: [userId],
-      type: NotificationType.PROJECT_MEMBER_ADDED,
-      title: "Added to a project",
-      message: `You were added to a project.`,
-      projectId: id,
-      href: `/projects/${id}`,
-    });
+    if (!existing) {
+      const project = await prisma.project.findUnique({ where: { id }, select: { name: true } });
+      await logActivity({
+        actorId: req.user!.id,
+        action: ActivityAction.PROJECT_MEMBER_ADDED,
+        entityType: "ProjectMember",
+        entityId: member.id,
+        projectId: id,
+        summary: `${req.user!.name} added ${user.name} to the project`,
+      });
+      await notifyProjectAllocation({
+        userIds: [userId],
+        projectId: id,
+        projectName: project?.name ?? "a project",
+        dedupeKey: `project-member:${member.id}`,
+        excludeUserId: req.user!.id,
+      });
+    }
     return created(res, member);
   } catch (error) {
     next(error);

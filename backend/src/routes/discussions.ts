@@ -10,28 +10,12 @@ import { sanitizeText } from "../lib/sanitize";
 import { assertProjectAccess } from "../lib/permissions";
 import { logActivity } from "../lib/activity";
 import { notifyUsers } from "../lib/notify";
+import { resolveProjectMentions } from "../lib/mentions";
 import { upload } from "../middleware/upload";
 import { createSignedUrl, storeFile } from "../lib/storage";
 
 export const discussionsRouter = Router();
 discussionsRouter.use(requireAuth);
-
-async function resolveMentions(content: string, projectId: string) {
-  const matches = [...content.matchAll(/@([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|[A-Za-z][A-Za-z .'-]{1,60})/g)];
-  const members = await prisma.projectMember.findMany({
-    where: { projectId },
-    include: { user: { select: { id: true, name: true, email: true } } },
-  });
-  const ids = new Set<string>();
-  for (const match of matches) {
-    const token = match[1].trim().toLowerCase();
-    const found = members.find(
-      (m) => m.user.email.toLowerCase() === token || m.user.name.toLowerCase() === token || m.user.name.toLowerCase().startsWith(token),
-    );
-    if (found) ids.add(found.user.id);
-  }
-  return [...ids];
-}
 
 discussionsRouter.get("/project/:projectId", async (req, res, next) => {
   try {
@@ -91,7 +75,7 @@ discussionsRouter.post("/", validate(discussionSchema), async (req, res, next) =
     const body = req.body as z.infer<typeof discussionSchema>;
     await assertProjectAccess(req.user!, body.projectId);
     const content = sanitizeText(body.content);
-    const mentions = await resolveMentions(content, body.projectId);
+    const mentions = await resolveProjectMentions(content, body.projectId);
     const discussion = await prisma.projectDiscussion.create({
       data: {
         projectId: body.projectId,
@@ -120,6 +104,7 @@ discussionsRouter.post("/", validate(discussionSchema), async (req, res, next) =
           message: `${req.user!.name} replied to your message.`,
           projectId: body.projectId,
           href: `/communication?project=${body.projectId}`,
+          dedupeKey: `discussion-reply:${discussion.id}`,
           excludeUserId: req.user!.id,
         });
       }
@@ -131,6 +116,7 @@ discussionsRouter.post("/", validate(discussionSchema), async (req, res, next) =
       message: `${req.user!.name} mentioned you in a project discussion.`,
       projectId: body.projectId,
       href: `/communication?project=${body.projectId}`,
+      dedupeKey: `discussion-mention:${discussion.id}`,
       excludeUserId: req.user!.id,
     });
     return created(res, discussion);

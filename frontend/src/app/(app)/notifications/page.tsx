@@ -5,15 +5,21 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useApi } from "@/hooks/use-api";
 import { useApiMetaQuery } from "@/hooks/use-api-query";
 import { queryClient } from "@/lib/query-client";
+import { notificationHref, type AppNotification } from "@/lib/notifications";
 import { formatDateTime } from "@/lib/utils";
 
 export default function NotificationsPage() {
   const { request } = useApi();
   const router = useRouter();
-  const notificationsQuery = useApiMetaQuery<any[]>(["notifications", "page"], "/api/notifications?pageSize=50");
+  const notificationsQuery = useApiMetaQuery<AppNotification[]>(["notifications", "page"], "/api/notifications?pageSize=50", {
+    staleTime: 5_000,
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
+  });
   const items = notificationsQuery.data?.data ?? [];
+  const unread = Number(notificationsQuery.data?.meta?.unreadCount ?? 0);
 
-  async function load() {
+  async function refresh() {
     await queryClient.invalidateQueries({ queryKey: ["notifications"] });
   }
 
@@ -21,12 +27,14 @@ export default function NotificationsPage() {
     <div className="space-y-4">
       <PageHeader
         title="Notifications"
+        description={unread > 0 ? `${unread} unread` : "You are all caught up."}
         actions={
           <Button
             variant="outline"
+            disabled={unread === 0}
             onClick={async () => {
               await request("/api/notifications/read-all", { method: "POST" });
-              await load();
+              await refresh();
             }}
           >
             Mark all as read
@@ -36,19 +44,43 @@ export default function NotificationsPage() {
       {!items.length ? <EmptyState title="No notifications" description="You are all caught up." /> : null}
       <div className="space-y-2">
         {items.map((item) => (
-          <button
+          <div
             key={item.id}
-            className={`w-full rounded-lg border px-3 py-3 text-left ${item.read ? "border-border bg-card" : "border-primary/30 bg-secondary"}`}
-            onClick={async () => {
-              await request(`/api/notifications/${item.id}/read`, { method: "POST" });
-              if (item.href) router.push(item.href);
-              else await load();
-            }}
+            className={`flex flex-col gap-2 rounded-lg border px-3 py-3 sm:flex-row sm:items-start sm:justify-between ${item.read ? "border-border bg-card" : "border-primary/30 bg-secondary"}`}
           >
-            <p className="text-sm font-medium">{item.title}</p>
-            <p className="text-sm text-muted">{item.message}</p>
-            <p className="text-[12px] text-muted">{formatDateTime(item.createdAt)}</p>
-          </button>
+            <button
+              type="button"
+              className="min-w-0 flex-1 text-left"
+              onClick={async () => {
+                if (!item.read) {
+                  await request(`/api/notifications/${item.id}/read`, { method: "POST" });
+                  await refresh();
+                }
+                router.push(notificationHref(item));
+              }}
+            >
+              <span className="flex items-start justify-between gap-3">
+                <span className="text-sm font-medium text-foreground">{item.title}</span>
+                <span className={`shrink-0 text-[11px] font-medium uppercase tracking-wide ${item.read ? "text-muted" : "text-primary"}`}>
+                  {item.read ? "Read" : "Unread"}
+                </span>
+              </span>
+              <span className="mt-1 block text-sm text-muted">{item.message}</span>
+              <span className="mt-1 block text-[12px] text-muted">{formatDateTime(item.createdAt)}</span>
+            </button>
+            {!item.read ? (
+              <Button
+                variant="outline"
+                className="self-start"
+                onClick={async () => {
+                  await request(`/api/notifications/${item.id}/read`, { method: "POST" });
+                  await refresh();
+                }}
+              >
+                Mark read
+              </Button>
+            ) : null}
+          </div>
         ))}
       </div>
     </div>

@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow — Settings</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: '#C2410C',
+                hover: '#9A3412',
+                soft: '#FFF7ED',
+                border: '#FED7AA',
+              },
+              shell: '#F6F6F3',
+              canvas: '#FFFFFF',
+              subtle: '#F2F2EE',
+              obsidian: {
+                DEFAULT: '#18181B',
+                card: '#27272A',
+              },
+              border: {
+                DEFAULT: '#E5E5DF',
+                strong: '#D4D4CC',
+              },
+              ink: {
+                DEFAULT: '#18181B',
+                secondary: '#52525B',
+              },
+              success: {
+                DEFAULT: '#15803D',
+                dot: '#16A34A',
+                soft: '#F0FDF4',
+              },
+              danger: {
+                DEFAULT: '#B91C1C',
+                dot: '#DC2626',
+                soft: '#FEF2F2',
+                border: '#FECACA',
+              },
+              pastel: {
+                lavender: '#EEF2FF',
+                lavenderInk: '#3730A3',
+                sky: '#EFF6FF',
+                skyInk: '#1E40AF',
+                peach: '#FFF7ED',
+                peachInk: '#9A3412',
+                mint: '#ECFDF5',
+                mintInk: '#065F46',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            boxShadow: {
+              'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      }
+      .shell-glow {
+        background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-shell text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+  
+      <!-- Uncluttered Taskflow Sidebar (220px) -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-5">
+          <!-- Brand Mark -->
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <path d="M14 17.5h7"></path>
+                  <path d="M17.5 14v7"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+                <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+              </div>
+            </div>
+            <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+  
+          <!-- General Navigation -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+            <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+              <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">grid_view</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="../projectflow-projects/ProjectFlowProjects.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                  <span>Projects</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">7</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                  <span>My Tasks</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+              </a>
+              <a href="../projectflow-calendar/ProjectFlowCalendar.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                <span>Calendar</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">group</span>
+                <span>Team Members</span>
+              </a>
+              <a href="../projectflow-communication/ProjectFlowCommunication.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">forum</span>
+                  <span>Communication</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">3</span>
+              </a>
+              <a href="../projectflow-documents/ProjectFlowDocuments.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">description</span>
+                <span>Documents</span>
+              </a>
+              <a href="../projectflow-reports/ProjectFlowReports.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+  
+          <!-- Administration -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+            <div class="flex flex-col gap-1 text-[13px]">
+              <a href="../projectflow-users/ProjectFlowUsers.html" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+                <span>User Management</span>
+              </a>
+              <a href="../projectflow-activity/ProjectFlowActivity.html" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">history</span>
+                <span>Activity Logs</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink font-medium shadow-card border border-border/80">
+                <span class="material-symbols-outlined text-[17px] text-accent">settings</span>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Single Bottom Account Card -->
+        <div class="pt-3 border-t border-border">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+                <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+          </div>
+        </div>
+      </aside>
+  
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+        <!-- Industrial-Standard Workspace Command Header -->
+        <header class="h-12 px-3 rounded-xl bg-canvas/85 border border-border shadow-card flex items-center justify-between gap-3 mb-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+              <span class="material-symbols-outlined text-[18px]">menu</span>
+            </button>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap min-w-0">
+              <span class="hidden sm:inline font-medium text-ink-secondary">Suro Bharati Workspace</span>
+              <span class="material-symbols-outlined text-[14px] hidden sm:inline text-ink-secondary">chevron_right</span>
+              <span class="font-semibold text-ink truncate">Settings</span>
+            </nav>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-pastel-peach text-pastel-peachInk text-[11px] font-medium whitespace-nowrap">
+              <span>Admin Account</span>
+            </span>
+          </div>
+  
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative hidden sm:block w-60">
+              <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" placeholder="Search settings..." class="w-full h-8 pl-8 pr-10 text-xs bg-subtle/70 hover:bg-canvas focus:bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors">
+              <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-canvas border border-border px-1 py-0.5 rounded">⌘K</kbd>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-lg bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-subtle transition-colors shrink-0" aria-label="Toggle color theme">
+              <span class="material-symbols-outlined text-[17px]">dark_mode</span>
+            </button>
+            <button type="button" class="w-8 h-8 rounded-lg bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-subtle transition-colors relative shrink-0" aria-label="Notifications">
+              <span class="material-symbols-outlined text-[17px]">notifications</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent absolute top-1.5 right-1.5"></span>
+            </button>
+          </div>
+        </header>
+  
+        <!-- Main Rounded White Canvas Card -->
+        <main class="flex-1 bg-canvas rounded-2xl border border-border shadow-card p-4 lg:p-6 pb-20 flex flex-col gap-6">
+          <div>
+            <h1 class="text-xl font-semibold text-ink tracking-tight">Settings</h1>
+            <p class="text-xs text-ink-secondary mt-0.5">Manage your account identity, workspace appearance, security credentials, and notifications.</p>
+          </div>
+  
+          <!-- Two-Column Settings Layout -->
+          <div class="grid grid-cols-1 lg:grid-cols-[210px_minmax(0,1fr)] gap-6 items-start">
+            <!-- Left Section Anchor Nav -->
+            <nav aria-label="Settings Sections" class="flex lg:flex-col gap-1 overflow-x-auto pb-1 lg:pb-0">
+              <a href="#sec-profile" class="px-3 py-2 rounded-lg bg-subtle text-ink text-xs font-semibold flex items-center gap-2 whitespace-nowrap">
+                <span class="material-symbols-outlined text-[16px] text-accent">person</span>
+                <span>Profile &amp; Identity</span>
+              </a>
+              <a href="#sec-appearance" class="px-3 py-2 rounded-lg text-ink-secondary hover:bg-subtle/60 hover:text-ink text-xs font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                <span class="material-symbols-outlined text-[16px]">palette</span>
+                <span>Appearance</span>
+              </a>
+              <a href="#sec-security" class="px-3 py-2 rounded-lg text-ink-secondary hover:bg-subtle/60 hover:text-ink text-xs font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                <span class="material-symbols-outlined text-[16px]">lock</span>
+                <span>Security &amp; Password</span>
+              </a>
+              <a href="#sec-notifications" class="px-3 py-2 rounded-lg text-ink-secondary hover:bg-subtle/60 hover:text-ink text-xs font-medium flex items-center gap-2 whitespace-nowrap transition-colors">
+                <span class="material-symbols-outlined text-[16px]">notifications_active</span>
+                <span>Notifications</span>
+              </a>
+            </nav>
+  
+            <!-- Right Settings Panels -->
+            <div class="flex flex-col gap-5 max-w-2xl">
+              <!-- 1. Profile & Identity -->
+              <section id="sec-profile" class="p-5 rounded-xl border border-border bg-canvas shadow-card flex flex-col gap-4">
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-sm font-semibold shrink-0">MI</div>
+                    <div>
+                      <h2 class="text-sm font-semibold text-ink">Profile &amp; Identity</h2>
+                      <p class="text-xs text-ink-secondary">Your workspace display name and administrative role.</p>
+                    </div>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-pastel-lavender text-pastel-lavenderInk text-[11px] font-semibold">Admin</span>
+                </div>
+  
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-border">
+                  <div>
+                    <label for="prof-name" class="block text-[11px] font-medium text-ink mb-1">Full Name</label>
+                    <input id="prof-name" type="text" value="Meera Iyer" class="w-full h-9 px-3 text-xs bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  </div>
+                  <div>
+                    <label for="prof-desig" class="block text-[11px] font-medium text-ink mb-1">Designation</label>
+                    <input id="prof-desig" type="text" value="Workspace Administrator" class="w-full h-9 px-3 text-xs bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="prof-email" class="block text-[11px] font-medium text-ink mb-1">Email Address</label>
+                    <input id="prof-email" type="email" value="admin@projectflow.demo" readonly class="w-full h-9 px-3 text-xs bg-subtle border border-border rounded-lg text-ink-secondary cursor-not-allowed">
+                  </div>
+                </div>
+  
+                <div class="flex justify-end">
+                  <button type="button" onclick="showSavedToast(&#39;Profile details updated.&#39;)" class="h-8 px-3.5 rounded-lg bg-canvas border border-border hover:bg-subtle text-xs font-medium text-ink transition-colors">Save Profile</button>
+                </div>
+              </section>
+  
+              <!-- 2. Appearance & Theme -->
+              <section id="sec-appearance" class="p-5 rounded-xl border border-border bg-canvas shadow-card flex flex-col gap-4">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Appearance</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Choose how ProjectFlow looks across your Suro Bharati sessions.</p>
+                </div>
+  
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+                  <!-- Light -->
+                  <button type="button" data-theme="light" onclick="selectTheme(&#39;light&#39;, this)" class="theme-card p-3 rounded-xl border-2 border-accent bg-accent-soft/30 text-left flex flex-col gap-2.5 transition-colors">
+                    <div class="h-14 rounded-lg bg-shell border border-border p-2 flex flex-col justify-between">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        <span class="h-1.5 w-10 rounded bg-border-strong"></span>
+                      </div>
+                      <div class="h-5 rounded bg-canvas border border-border"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-semibold text-ink">Light</span>
+                      <span class="material-symbols-outlined text-[15px] text-accent theme-check">check_circle</span>
+                    </div>
+                  </button>
+  
+                  <!-- Dark -->
+                  <button type="button" data-theme="dark" onclick="selectTheme(&#39;dark&#39;, this)" class="theme-card p-3 rounded-xl border border-border hover:border-border-strong bg-canvas text-left flex flex-col gap-2.5 transition-colors">
+                    <div class="h-14 rounded-lg bg-obsidian border border-obsidian-card p-2 flex flex-col justify-between">
+                      <div class="flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        <span class="h-1.5 w-10 rounded bg-obsidian-card"></span>
+                      </div>
+                      <div class="h-5 rounded bg-obsidian-card"></div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-ink">Dark</span>
+                      <span class="material-symbols-outlined text-[15px] text-accent theme-check hidden">check_circle</span>
+                    </div>
+                  </button>
+  
+                  <!-- System -->
+                  <button type="button" data-theme="system" onclick="selectTheme(&#39;system&#39;, this)" class="theme-card p-3 rounded-xl border border-border hover:border-border-strong bg-canvas text-left flex flex-col gap-2.5 transition-colors">
+                    <div class="h-14 rounded-lg overflow-hidden border border-border grid grid-cols-2">
+                      <div class="bg-shell p-2 flex flex-col justify-between">
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        <span class="h-4 rounded bg-canvas border border-border"></span>
+                      </div>
+                      <div class="bg-obsidian p-2 flex flex-col justify-between">
+                        <span class="w-2 h-2 rounded-full bg-accent"></span>
+                        <span class="h-4 rounded bg-obsidian-card"></span>
+                      </div>
+                    </div>
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-medium text-ink">System</span>
+                      <span class="material-symbols-outlined text-[15px] text-accent theme-check hidden">check_circle</span>
+                    </div>
+                  </button>
+                </div>
+              </section>
+  
+              <!-- 3. Security & Password -->
+              <section id="sec-security" class="p-5 rounded-xl border border-border bg-canvas shadow-card flex flex-col gap-4">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Security &amp; Password</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Update your password and review active login sessions.</p>
+                </div>
+  
+                <form onsubmit="updatePassword(event)" class="flex flex-col gap-3.5">
+                  <div>
+                    <label for="cur-pass" class="block text-[11px] font-medium text-ink mb-1">Current Password <span class="text-danger">*</span></label>
+                    <input id="cur-pass" type="password" required placeholder="Enter current password" class="w-full h-9 px-3 text-xs bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label for="new-pass" class="block text-[11px] font-medium text-ink mb-1">New Password <span class="text-danger">*</span></label>
+                      <input id="new-pass" type="password" required placeholder="Minimum 8 characters" class="w-full h-9 px-3 text-xs bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    </div>
+                    <div>
+                      <label for="conf-pass" class="block text-[11px] font-medium text-ink mb-1">Confirm New Password <span class="text-danger">*</span></label>
+                      <input id="conf-pass" type="password" required placeholder="Re-enter new password" class="w-full h-9 px-3 text-xs bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-3 pt-1">
+                    <span class="text-[11px] text-ink-secondary">Use at least 8 characters with a number and symbol.</span>
+                    <button type="submit" class="h-8 px-4 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium shadow-card transition-colors whitespace-nowrap">Update Password</button>
+                  </div>
+                </form>
+  
+                <div class="pt-3 border-t border-border flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-8 h-8 rounded-lg bg-success-soft text-success flex items-center justify-center shrink-0">
+                      <span class="material-symbols-outlined text-[16px]">devices</span>
+                    </span>
+                    <div>
+                      <p class="text-xs font-medium text-ink">Chrome on Windows · Current session</p>
+                      <p class="text-[11px] text-ink-secondary">Kolkata, IN · Active now</p>
+                    </div>
+                  </div>
+                  <button type="button" onclick="showSavedToast(&#39;Other sessions signed out.&#39;)" class="h-7 px-2.5 rounded-lg border border-border bg-canvas hover:bg-subtle text-[11px] font-medium text-ink transition-colors whitespace-nowrap">Sign out others</button>
+                </div>
+              </section>
+  
+              <!-- 4. Notifications -->
+              <section id="sec-notifications" class="p-5 rounded-xl border border-border bg-canvas shadow-card flex flex-col gap-3.5">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Notifications</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Control which workspace events trigger email and in-app alerts.</p>
+                </div>
+  
+                <div class="divide-y divide-border">
+                  <label class="py-2.5 flex items-center justify-between gap-4 cursor-pointer">
+                    <div>
+                      <p class="text-xs font-medium text-ink">Direct Mentions (@Meera)</p>
+                      <p class="text-[11px] text-ink-secondary">Notify immediately when teammates mention you in Communication.</p>
+                    </div>
+                    <input type="checkbox" checked class="w-4 h-4 rounded text-accent border-border-strong focus:ring-accent">
+                  </label>
+  
+                  <label class="py-2.5 flex items-center justify-between gap-4 cursor-pointer">
+                    <div>
+                      <p class="text-xs font-medium text-ink">Overdue Deliverable Alerts</p>
+                      <p class="text-[11px] text-ink-secondary">Daily summary of tasks past their scheduled due date.</p>
+                    </div>
+                    <input type="checkbox" checked class="w-4 h-4 rounded text-accent border-border-strong focus:ring-accent">
+                  </label>
+  
+                  <label class="py-2.5 flex items-center justify-between gap-4 cursor-pointer">
+                    <div>
+                      <p class="text-xs font-medium text-ink">Weekly Executive Digest</p>
+                      <p class="text-[11px] text-ink-secondary">Monday morning snapshot of Suro Bharati project velocity.</p>
+                    </div>
+                    <input type="checkbox" class="w-4 h-4 rounded text-accent border-border-strong focus:ring-accent">
+                  </label>
+                </div>
+              </section>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+  
+    <!-- Save Toast -->
+    <div id="save-toast" hidden class="fixed bottom-4 right-4 z-50 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-medium shadow-card flex items-center gap-2">
+      <span class="material-symbols-outlined text-[16px] text-success-dot">check_circle</span>
+      <span id="toast-msg">Settings saved.</span>
+    </div>
+  
+    <script>
+      function toggleSidebar(open) {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+  
+      function selectTheme(mode, cardEl) {
+        document.querySelectorAll('.theme-card').forEach((card) => {
+          card.classList.remove('border-2', 'border-accent', 'bg-accent-soft/30');
+          card.classList.add('border', 'border-border', 'bg-canvas');
+          card.querySelector('.theme-check').classList.add('hidden');
+        });
+        cardEl.classList.remove('border', 'border-border', 'bg-canvas');
+        cardEl.classList.add('border-2', 'border-accent', 'bg-accent-soft/30');
+        cardEl.querySelector('.theme-check').classList.remove('hidden');
+        showSavedToast(`Theme set to ${mode.charAt(0).toUpperCase() + mode.slice(1)}.`);
+      }
+  
+      function updatePassword(event) {
+        event.preventDefault();
+        event.target.reset();
+        showSavedToast('Password updated successfully.');
+      }
+  
+      function showSavedToast(msg) {
+        const toast = document.getElementById('save-toast');
+        document.getElementById('toast-msg').textContent = msg;
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 2400);
+      }
+    </script>
+  
+  
+  </body></html>

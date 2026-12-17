@@ -83,8 +83,7 @@ function assigneeLabel(task: CalendarTask) {
 }
 
 export default function CalendarPage() {
-  const { role } = useApi();
-  const canCreate = role === "ADMIN" || role === "PROJECT_MANAGER";
+  const { role, user } = useApi();
   const [view, setView] = useState<"month" | "week" | "agenda">("month");
   const [cursor, setCursor] = useState(() => new Date());
   const [projectId, setProjectId] = useState("");
@@ -126,6 +125,8 @@ export default function CalendarPage() {
     `/api/calendar?${calendarParams.toString()}`,
   );
   const projects = projectsQuery.data ?? [];
+  const manageableProjects = role === "ADMIN" ? projects : projects.filter((project) => project.managerId === user?.id);
+  const canCreate = manageableProjects.length > 0;
   const members = membersQuery.data ?? [];
   const data = calendarQuery.data ?? { tasks: [], projectDeadlines: [] };
 
@@ -410,8 +411,8 @@ export default function CalendarPage() {
         <CreateTaskDialog
           open={createOpen}
           onOpenChange={setCreateOpen}
-          projects={projects}
-          defaultProjectId={projectId || projects[0]?.id}
+          projects={manageableProjects}
+          defaultProjectId={projectId && manageableProjects.some((project) => project.id === projectId) ? projectId : manageableProjects[0]?.id}
           defaultDueDate={createDate}
           onCreated={() => { void invalidateTaskViews(); }}
         />

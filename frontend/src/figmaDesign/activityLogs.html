@@ -1,0 +1,519 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow — Activity Logs</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: '#C2410C',
+                hover: '#9A3412',
+                soft: '#FFF7ED',
+                border: '#FED7AA',
+              },
+              shell: '#F6F6F3',
+              canvas: '#FFFFFF',
+              subtle: '#F2F2EE',
+              border: {
+                DEFAULT: '#E5E5DF',
+                strong: '#D4D4CC',
+              },
+              ink: {
+                DEFAULT: '#18181B',
+                secondary: '#52525B',
+              },
+              success: {
+                DEFAULT: '#15803D',
+                dot: '#16A34A',
+                soft: '#F0FDF4',
+              },
+              warning: {
+                DEFAULT: '#B45309',
+                dot: '#D97706',
+                soft: '#FFFBEB',
+              },
+              danger: {
+                DEFAULT: '#B91C1C',
+                dot: '#DC2626',
+                soft: '#FEF2F2',
+                border: '#FECACA',
+              },
+              pastel: {
+                lavender: '#EEF2FF',
+                lavenderInk: '#3730A3',
+                sky: '#EFF6FF',
+                skyInk: '#1E40AF',
+                peach: '#FFF7ED',
+                peachInk: '#9A3412',
+                mint: '#ECFDF5',
+                mintInk: '#065F46',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            boxShadow: {
+              'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      }
+      .shell-glow {
+        background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-shell text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+  
+      <!-- Uncluttered Taskflow Sidebar (220px) -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-5">
+          <!-- Brand Mark -->
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <path d="M14 17.5h7"></path>
+                  <path d="M17.5 14v7"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+                <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+              </div>
+            </div>
+            <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+  
+          <!-- General Navigation -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+            <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+              <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">grid_view</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="../projectflow-projects/ProjectFlowProjects.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                  <span>Projects</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">7</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                  <span>My Tasks</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+              </a>
+              <a href="../projectflow-calendar/ProjectFlowCalendar.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                <span>Calendar</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">group</span>
+                <span>Team Members</span>
+              </a>
+              <a href="../projectflow-communication/ProjectFlowCommunication.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">forum</span>
+                  <span>Communication</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">3</span>
+              </a>
+              <a href="../projectflow-documents/ProjectFlowDocuments.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">description</span>
+                <span>Documents</span>
+              </a>
+              <a href="../projectflow-reports/ProjectFlowReports.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+  
+          <!-- Administration -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+            <div class="flex flex-col gap-1 text-[13px]">
+              <a href="../projectflow-users/ProjectFlowUsers.html" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+                <span>User Management</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink font-medium shadow-card border border-border/80">
+                <span class="material-symbols-outlined text-[17px] text-accent">history</span>
+                <span>Activity Logs</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">settings</span>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Single Bottom Account Card -->
+        <div class="pt-3 border-t border-border">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+                <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+          </div>
+        </div>
+      </aside>
+  
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+        <!-- Industrial-Standard Workspace Command Header -->
+        <header class="h-12 px-3 rounded-xl bg-canvas/85 border border-border shadow-card flex items-center justify-between gap-3 mb-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+              <span class="material-symbols-outlined text-[18px]">menu</span>
+            </button>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap min-w-0">
+              <span class="hidden sm:inline font-medium text-ink-secondary">Suro Bharati Workspace</span>
+              <span class="material-symbols-outlined text-[14px] hidden sm:inline text-ink-secondary">chevron_right</span>
+              <span class="hidden md:inline text-ink-secondary">Administration</span>
+              <span class="material-symbols-outlined text-[14px] hidden md:inline text-ink-secondary">chevron_right</span>
+              <span class="font-semibold text-ink truncate">Activity Logs</span>
+            </nav>
+            <span class="hidden md:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium whitespace-nowrap">
+              <span class="w-1.5 h-1.5 rounded-full bg-success-dot"></span>
+              <span>Audit Trail Live</span>
+            </span>
+          </div>
+  
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative hidden sm:block w-60">
+              <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" id="activity-search" oninput="filterLogs()" placeholder="Search events, actors..." class="w-full h-8 pl-8 pr-10 text-xs bg-subtle/70 hover:bg-canvas focus:bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent transition-colors">
+              <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-canvas border border-border px-1 py-0.5 rounded">⌘K</kbd>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-lg bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-subtle transition-colors shrink-0" aria-label="Toggle color theme">
+              <span class="material-symbols-outlined text-[17px]">dark_mode</span>
+            </button>
+            <button type="button" class="w-8 h-8 rounded-lg bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink hover:bg-subtle transition-colors relative shrink-0" aria-label="Notifications">
+              <span class="material-symbols-outlined text-[17px]">notifications</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent absolute top-1.5 right-1.5"></span>
+            </button>
+            <button type="button" onclick="showExportToast()" class="h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium inline-flex items-center gap-1.5 whitespace-nowrap shadow-card transition-colors shrink-0">
+              <span class="material-symbols-outlined text-[15px]">download</span>
+              <span>Export Logs</span>
+            </button>
+          </div>
+        </header>
+  
+        <!-- Main Rounded White Canvas Card -->
+        <main class="flex-1 bg-canvas rounded-2xl border border-border shadow-card p-4 lg:p-6 pb-20 flex flex-col gap-5">
+          <!-- Page Title -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">Activity Logs</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Chronological audit trail of task approvals, member assignments, and workspace events.</p>
+            </div>
+          </div>
+  
+          <!-- Category Filter Pills & Actor Selector -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Event category">
+              <button type="button" role="tab" aria-selected="true" onclick="setCategory(&#39;all&#39;, this)" class="cat-tab h-8 px-3 rounded-lg text-xs font-medium bg-accent text-white shadow-card transition-colors whitespace-nowrap">All Events (58)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setCategory(&#39;task&#39;, this)" class="cat-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Tasks (24)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setCategory(&#39;member&#39;, this)" class="cat-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Members (19)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setCategory(&#39;document&#39;, this)" class="cat-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Documents (9)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setCategory(&#39;security&#39;, this)" class="cat-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Security (6)</button>
+            </div>
+  
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="actor-filter" class="sr-only">Filter by actor</label>
+              <select id="actor-filter" onchange="filterLogs()" class="h-8 py-0 pl-3 pr-8 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <option value="all">All actors</option>
+                <option value="Rahul Sen">Rahul Sen</option>
+                <option value="Kavya Nair">Kavya Nair</option>
+                <option value="Meera Iyer">Meera Iyer</option>
+                <option value="Ananya Sharma">Ananya Sharma</option>
+              </select>
+  
+              <label for="time-filter" class="sr-only">Timeframe</label>
+              <select id="time-filter" class="h-8 py-0 pl-3 pr-8 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <option>Last 7 days</option>
+                <option>Last 30 days</option>
+                <option>All time</option>
+              </select>
+            </div>
+          </div>
+  
+          <!-- Audit Log Table -->
+          <section aria-label="Audit Trail Table" class="rounded-xl border border-border bg-canvas shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-subtle/70 border-b border-border text-[11px] font-semibold text-ink-secondary uppercase tracking-wider">
+                    <th class="py-2.5 px-4">Event</th>
+                    <th class="py-2.5 px-4">Actor</th>
+                    <th class="py-2.5 px-4">Action</th>
+                    <th class="py-2.5 px-4 text-right">When</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border text-xs">
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="task" data-actor="Rahul Sen" data-search="rahul sen approved tsk-0036 task approved">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-mint text-pastel-mintInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">task_alt</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Rahul Sen</span> approved <span class="font-semibold tabular-nums">TSK-0036</span></span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-semibold shrink-0">RS</span>
+                        <span class="text-ink font-medium">Rahul Sen</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-mint text-pastel-mintInk text-[11px] font-medium">Task Approved</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">17 Dec, 10:19 AM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="task" data-actor="Kavya Nair" data-search="kavya nair submitted tsk-0036 review">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">rate_review</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Kavya Nair</span> submitted <span class="font-semibold tabular-nums">TSK-0036</span> for review</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[10px] font-semibold shrink-0">KN</span>
+                        <span class="text-ink font-medium">Kavya Nair</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-sky text-pastel-skyInk text-[11px] font-medium">Submitted for Review</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">17 Dec, 10:17 AM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="member" data-actor="Meera Iyer" data-search="meera iyer added dev malhotra project pf-0007 member added">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">person_add</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Meera Iyer</span> added <span class="font-semibold">Dev Malhotra</span> to <span class="text-ink-secondary tabular-nums">PF-0007</span></span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+                        <span class="text-ink font-medium">Meera Iyer</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-lavender text-pastel-lavenderInk text-[11px] font-medium">Member Added</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">17 Dec, 10:17 AM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="member" data-actor="Meera Iyer" data-search="meera iyer added kavya nair project pf-0005 member added">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">person_add</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Meera Iyer</span> added <span class="font-semibold">Kavya Nair</span> to <span class="text-ink-secondary tabular-nums">PF-0005</span></span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+                        <span class="text-ink font-medium">Meera Iyer</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-lavender text-pastel-lavenderInk text-[11px] font-medium">Member Added</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">17 Dec, 10:16 AM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="document" data-actor="Ananya Sharma" data-search="ananya sharma uploaded stage_lighting_cue_sheet_2027.pdf document">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">upload_file</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Ananya Sharma</span> uploaded <span class="font-semibold">Stage_Lighting_Cue_Sheet_2027.pdf</span></span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-semibold shrink-0">AS</span>
+                        <span class="text-ink font-medium">Ananya Sharma</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-peach text-pastel-peachInk text-[11px] font-medium">Document Uploaded</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">17 Dec, 09:54 AM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="security" data-actor="Meera Iyer" data-search="meera iyer updated role rahul sen project manager security">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-warning-soft text-warning flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">admin_panel_settings</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Meera Iyer</span> updated role for <span class="font-semibold">Rahul Sen</span> to Project Manager</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+                        <span class="text-ink font-medium">Meera Iyer</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-warning-soft text-warning text-[11px] font-medium">Role Updated</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">16 Dec, 06:42 PM</td>
+                  </tr>
+  
+                  <tr class="log-row hover:bg-subtle/40 transition-colors" data-cat="task" data-actor="Ananya Sharma" data-search="ananya sharma created tsk-0041 student admission management">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center shrink-0">
+                          <span class="material-symbols-outlined text-[15px]">add_task</span>
+                        </span>
+                        <span class="text-ink"><span class="font-semibold">Ananya Sharma</span> created <span class="font-semibold tabular-nums">TSK-0041</span> in <span class="text-ink-secondary tabular-nums">PF-0003</span></span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-semibold shrink-0">AS</span>
+                        <span class="text-ink font-medium">Ananya Sharma</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4">
+                      <span class="px-2 py-0.5 rounded-full bg-pastel-sky text-pastel-skyInk text-[11px] font-medium">Task Created</span>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums whitespace-nowrap">16 Dec, 04:15 PM</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+  
+            <!-- Pagination Footer -->
+            <div class="px-4 py-3 border-t border-border bg-subtle/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 text-xs">
+              <span class="text-ink-secondary tabular-nums">Showing 1–7 of 58 events · Page 1 of 6</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" disabled class="h-7 px-2.5 rounded-md border border-border bg-canvas text-ink-secondary/60 cursor-not-allowed">Previous</button>
+                <button type="button" class="w-7 h-7 rounded-md bg-accent text-white font-medium tabular-nums">1</button>
+                <button type="button" class="w-7 h-7 rounded-md border border-border bg-canvas hover:bg-subtle text-ink tabular-nums">2</button>
+                <button type="button" class="w-7 h-7 rounded-md border border-border bg-canvas hover:bg-subtle text-ink tabular-nums">3</button>
+                <span class="px-1 text-ink-secondary">…</span>
+                <button type="button" class="w-7 h-7 rounded-md border border-border bg-canvas hover:bg-subtle text-ink tabular-nums">6</button>
+                <button type="button" class="h-7 px-2.5 rounded-md border border-border bg-canvas hover:bg-subtle text-ink font-medium">Next</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  
+    <!-- Export Toast -->
+    <div id="export-toast" hidden class="fixed bottom-4 right-4 z-50 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-medium shadow-card flex items-center gap-2">
+      <span class="material-symbols-outlined text-[16px] text-success-dot">check_circle</span>
+      <span>Audit log CSV prepared for export.</span>
+    </div>
+  
+    <script>
+      let activeCat = 'all';
+  
+      function toggleSidebar(open) {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+  
+      function setCategory(cat, tabEl) {
+        activeCat = cat;
+        document.querySelectorAll('.cat-tab').forEach((t) => {
+          t.classList.remove('bg-accent', 'text-white', 'shadow-card');
+          t.classList.add('bg-subtle', 'text-ink-secondary');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tabEl.classList.add('bg-accent', 'text-white', 'shadow-card');
+        tabEl.classList.remove('bg-subtle', 'text-ink-secondary');
+        tabEl.setAttribute('aria-selected', 'true');
+        filterLogs();
+      }
+  
+      function filterLogs() {
+        const query = (document.getElementById('activity-search').value || '').toLowerCase();
+        const actor = document.getElementById('actor-filter').value;
+  
+        document.querySelectorAll('.log-row').forEach((row) => {
+          const c = row.getAttribute('data-cat');
+          const a = row.getAttribute('data-actor');
+          const text = (row.getAttribute('data-search') || '').toLowerCase();
+          const matchCat = activeCat === 'all' || c === activeCat;
+          const matchActor = actor === 'all' || a === actor;
+          const matchQuery = !query || text.includes(query);
+          row.hidden = !(matchCat && matchActor && matchQuery);
+        });
+      }
+  
+      function showExportToast() {
+        const toast = document.getElementById('export-toast');
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 2500);
+      }
+    </script>
+  
+  
+  </body></html>

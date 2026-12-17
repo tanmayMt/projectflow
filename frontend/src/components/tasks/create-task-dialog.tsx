@@ -9,13 +9,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/select";
 import { AssigneeSelect } from "@/components/ui/assignee-select";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { useApi } from "@/hooks/use-api";
+import { useApiQuery } from "@/hooks/use-api-query";
 
 type ProjectOption = {
   id: string;
   name: string;
+  managerId?: string;
   members?: { user: { id: string; name: string } }[];
 };
+
+type UserOption = { id: string; name: string; role: string; status: string };
 
 export function CreateTaskDialog({
   open,
@@ -34,9 +39,11 @@ export function CreateTaskDialog({
   defaultDueDate?: string;
   onCreated: () => void | Promise<void>;
 }) {
-  const { request } = useApi();
+  const { request, role } = useApi();
+  const usersQuery = useApiQuery<UserOption[]>(["users", "assignable"], open ? "/api/users?pageSize=100&status=ACTIVE" : null, { staleTime: 60_000 });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [form, setForm] = useState({
     title: "",
     description: "",
@@ -62,14 +69,13 @@ export function CreateTaskDialog({
   }, [open, defaultProjectId, defaultDueDate, projects]);
 
   const selected = projects.find((project) => project.id === form.projectId);
-  const members = selected?.members?.map((member) => member.user) ?? [];
+  const allocatedIds = new Set((selected?.members ?? []).map((member) => member.user.id));
+  const members = (usersQuery.data ?? [])
+    .filter((user) => user.status === "ACTIVE" && (role === "ADMIN" ? user.role === "PROJECT_MANAGER" || user.role === "TEAM_MEMBER" : user.role === "TEAM_MEMBER"))
+    .map((user) => ({ id: user.id, name: user.name, role: user.role, allocated: allocatedIds.has(user.id) }));
+  const missingAssignees = members.filter((member) => form.assigneeIds.includes(member.id) && !member.allocated);
 
-  async function onSubmit(event: FormEvent) {
-    event.preventDefault();
-    if (!form.title.trim() || !form.description.trim() || !form.projectId) {
-      setError("Title, description and project are required.");
-      return;
-    }
+  async function createTask(addMissingMembers: boolean) {
     setLoading(true);
     setError("");
     try {
@@ -80,6 +86,7 @@ export function CreateTaskDialog({
           description: form.description,
           projectId: form.projectId,
           assigneeIds: form.assigneeIds,
+          addMissingMembers,
           startDate: form.startDate || null,
           dueDate: form.dueDate || null,
           priority: form.priority,
@@ -87,6 +94,7 @@ export function CreateTaskDialog({
         }),
       });
       toast.success("Task created");
+      setConfirmOpen(false);
       onOpenChange(false);
       await onCreated();
     } catch (err) {
@@ -94,6 +102,19 @@ export function CreateTaskDialog({
     } finally {
       setLoading(false);
     }
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    if (!form.title.trim() || !form.description.trim() || !form.projectId) {
+      setError("Title, description and project are required.");
+      return;
+    }
+    if (missingAssignees.length) {
+      setConfirmOpen(true);
+      return;
+    }
+    await createTask(false);
   }
 
   return (
@@ -153,6 +174,15 @@ export function CreateTaskDialog({
           </div>
         </form>
       </DialogContent>
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={setConfirmOpen}
+        title="Add assignees to this project?"
+        description={`${missingAssignees.map((member) => member.name).join(", ")} ${missingAssignees.length === 1 ? "is" : "are"} not allocated to this project. Add ${missingAssignees.length === 1 ? "this person" : "these people"} and assign the task?`}
+        confirmLabel="Add and assign"
+        loading={loading}
+        onConfirm={() => createTask(true)}
+      />
     </Dialog>
   );
 }

@@ -1,6 +1,6 @@
-import { Role } from "@prisma/client";
+import { AccountStatus, Role } from "@prisma/client";
 import { prisma } from "./prisma";
-import { forbidden, notFound } from "./errors";
+import { badRequest, forbidden, notFound } from "./errors";
 import type { AuthUser } from "./tokens";
 
 export function isAdmin(user: AuthUser) {
@@ -58,4 +58,87 @@ export async function accessibleProjectIds(user: AuthUser): Promise<string[] | "
 
 export function projectScope(ids: string[] | "ALL") {
   return ids === "ALL" ? {} : { projectId: { in: ids } };
+}
+
+export function canManageProject(user: AuthUser, managerId: string) {
+  return isAdmin(user) || (user.role === Role.PROJECT_MANAGER && managerId === user.id);
+}
+
+export async function assertActiveProjectManager(managerId: string) {
+  const manager = await prisma.user.findUnique({
+    where: { id: managerId },
+    select: { id: true, name: true, role: true, status: true },
+  });
+  if (!manager) throw badRequest("Project manager not found");
+  if (manager.role !== Role.PROJECT_MANAGER || manager.status !== AccountStatus.ACTIVE) {
+    throw badRequest("Projects can only be assigned to an active project manager");
+  }
+  return manager;
+}
+
+export async function assertAllocatableMembers(userIds: string[]) {
+  const uniqueIds = [...new Set(userIds)];
+  if (!uniqueIds.length) return [];
+  const users = await prisma.user.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true, name: true, role: true, status: true },
+  });
+  if (users.length !== uniqueIds.length) throw badRequest("One or more team members were not found");
+  for (const user of users) {
+    if (user.status !== AccountStatus.ACTIVE || user.role !== Role.TEAM_MEMBER) {
+      throw badRequest("Only active team members can be allocated to a project");
+    }
+  }
+  return users;
+}
+
+export async function assertAssignableUsers(actor: AuthUser, userIds: string[]) {
+  const uniqueIds = [...new Set(userIds)];
+  if (!uniqueIds.length) return [];
+  const users = await prisma.user.findMany({
+    where: { id: { in: uniqueIds } },
+    select: { id: true, name: true, role: true, status: true },
+  });
+  if (users.length !== uniqueIds.length) throw badRequest("One or more assignees were not found");
+  for (const user of users) {
+    if (user.status !== AccountStatus.ACTIVE) throw badRequest(`${user.name} is not an active user`);
+    if (actor.role === Role.ADMIN) {
+      if (user.role !== Role.PROJECT_MANAGER && user.role !== Role.TEAM_MEMBER) {
+        throw badRequest("Administrators can assign tasks to active project managers or team members");
+      }
+    } else if (actor.role === Role.PROJECT_MANAGER) {
+      if (user.role !== Role.TEAM_MEMBER) {
+        throw badRequest("Project managers can assign tasks only to active team members");
+      }
+    } else {
+      throw forbidden("Team members cannot assign tasks");
+    }
+  }
+  return users;
+}
+
+export async function ensureProjectAssignees(projectId: string, userIds: string[], addMissingMembers: boolean) {
+  const uniqueIds = [...new Set(userIds)];
+  const members = await prisma.projectMember.findMany({
+    where: { projectId },
+    select: { userId: true },
+  });
+  const memberIds = new Set(members.map((member) => member.userId));
+  const missing = uniqueIds.filter((userId) => !memberIds.has(userId));
+  if (!missing.length) return [];
+  if (!addMissingMembers) {
+    const users = await prisma.user.findMany({
+      where: { id: { in: missing } },
+      select: { id: true, name: true },
+    });
+    throw badRequest("Assignees must be allocated to the project", {
+      missingUserIds: missing,
+      missingNames: users.map((user) => user.name),
+    });
+  }
+  await prisma.projectMember.createMany({
+    data: missing.map((userId) => ({ projectId, userId })),
+    skipDuplicates: true,
+  });
+  return missing;
 }

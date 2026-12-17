@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NativeSelect } from "@/components/ui/select";
+import { SearchableSelect } from "@/components/ui/searchable-select";
+import { AssigneeSelect } from "@/components/ui/assignee-select";
 import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -48,7 +50,8 @@ function ProjectDetailPageInner() {
   const { id } = useParams<{ id: string }>();
   const search = useSearchParams();
   const router = useRouter();
-  const { request, role } = useApi();
+  const { request, role, user } = useApi();
+  const [memberIds, setMemberIds] = useState<string[]>([]);
   const [tab, setTab] = useState(resolveTab(search.get("tab")));
   const [taskId, setTaskId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -67,7 +70,8 @@ function ProjectDetailPageInner() {
   const documentsQuery = useApiQuery<any[]>(["documents", id], id && tab === "documents" ? `/api/documents?projectId=${id}` : null);
   const timelineQuery = useApiQuery<any>(["calendar", "timeline", id], id && tab === "timeline" ? `/api/calendar/timeline/${id}` : null);
   const progressQuery = useApiQuery<any[]>(["progress", id], id && tab === "overview" ? `/api/progress?projectId=${id}` : null);
-  const usersQuery = useApiQuery<any[]>(["users", "options"], tab === "team" ? "/api/users?pageSize=50" : null, { staleTime: 60_000 });
+  const usersQuery = useApiQuery<any[]>(["users", "team-options"], tab === "team" ? "/api/users?pageSize=100&status=ACTIVE&role=TEAM_MEMBER" : null, { staleTime: 60_000 });
+  const managersQuery = useApiQuery<any[]>(["users", "managers"], role === "ADMIN" ? "/api/users?pageSize=100&status=ACTIVE&role=PROJECT_MANAGER" : null, { staleTime: 60_000 });
 
   const project = projectQuery.data;
   const tasks = tasksQuery.data ?? [];
@@ -98,10 +102,22 @@ function ProjectDetailPageInner() {
     ]);
   }
 
+  if (projectQuery.isError) {
+    return (
+      <div className="rounded-lg border border-border bg-card p-5">
+        <p className="text-sm font-medium">This project is not available.</p>
+        <p className="mt-1 text-sm text-muted">{projectQuery.error instanceof Error ? projectQuery.error.message : "You do not have access to this project."}</p>
+      </div>
+    );
+  }
+
   if (!project) return <PageSkeleton />;
 
-  const canManage = role === "ADMIN" || role === "PROJECT_MANAGER";
-  const projectOption = [{ id: project.id, name: project.name, members: project.members }];
+  const canManage = role === "ADMIN" || (role === "PROJECT_MANAGER" && project.managerId === user?.id);
+  const projectOption = [{ id: project.id, name: project.name, managerId: project.managerId, members: project.members }];
+  const allocatedIds = new Set((project.members ?? []).map((member: any) => member.user.id));
+  const allocatableMembers = users.filter((item) => item.role === "TEAM_MEMBER" && item.status === "ACTIVE" && !allocatedIds.has(item.id));
+  const managers = (managersQuery.data ?? []).filter((item) => item.role === "PROJECT_MANAGER" && item.status === "ACTIVE");
 
   return (
     <div className="space-y-4">
@@ -133,9 +149,29 @@ function ProjectDetailPageInner() {
       <div className="flex flex-wrap gap-3 text-[13px] text-muted">
         <StatusBadge status={project.status} />
         <PriorityBadge priority={project.priority} />
-        <span className="inline-flex items-center gap-2">
-          Manager: {project.manager.name}
-        </span>
+        {role === "ADMIN" ? (
+          <div className="w-full max-w-xs sm:w-64">
+            <SearchableSelect
+              value={project.managerId}
+              onChange={async (managerId) => {
+                if (!managerId || managerId === project.managerId) return;
+                try {
+                  await request(`/api/projects/${id}`, { method: "PATCH", body: JSON.stringify({ managerId }) });
+                  toast.success("Project manager updated");
+                  await load();
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Could not update project manager");
+                }
+              }}
+              placeholder="Select manager"
+              options={managers.map((manager) => ({ value: manager.id, label: manager.name }))}
+            />
+          </div>
+        ) : (
+          <span className="inline-flex items-center gap-2">
+            Manager: {project.manager.name}
+          </span>
+        )}
         <AvatarGroup names={(project.members ?? []).map((member: any) => member.user.name)} limit={4} />
         <span>
           {formatDate(project.startDate)} – {formatDate(project.endDate)}
@@ -295,23 +331,35 @@ function ProjectDetailPageInner() {
         <div className="space-y-3">
           {canManage ? (
             <form
-              className="flex flex-wrap gap-2"
+              className="flex flex-wrap items-center gap-2"
               onSubmit={async (event: FormEvent<HTMLFormElement>) => {
                 event.preventDefault();
-                const userId = String(new FormData(event.currentTarget).get("userId"));
-                await request(`/api/projects/${id}/members`, { method: "POST", body: JSON.stringify({ userId }) });
-                toast.success("Member added");
-                await load();
+                if (!memberIds.length) {
+                  toast.error("Select at least one team member");
+                  return;
+                }
+                try {
+                  for (const userId of memberIds) {
+                    await request(`/api/projects/${id}/members`, { method: "POST", body: JSON.stringify({ userId }) });
+                  }
+                  toast.success(memberIds.length === 1 ? "Member added" : "Members added");
+                  setMemberIds([]);
+                  await load();
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "Could not add members");
+                }
               }}
             >
-              <NativeSelect name="userId" className="w-56">
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.name}
-                  </option>
-                ))}
-              </NativeSelect>
-              <Button type="submit">Add member</Button>
+              <div className="w-full sm:w-72">
+                <AssigneeSelect
+                  members={allocatableMembers.map((item) => ({ id: item.id, name: item.name, role: item.role }))}
+                  value={memberIds}
+                  onChange={setMemberIds}
+                  searchPlaceholder="Search team members"
+                  emptyLabel="No unallocated team members available."
+                />
+              </div>
+              <Button type="submit">Add members</Button>
             </form>
           ) : null}
           {project.members.map((member: any) => (
