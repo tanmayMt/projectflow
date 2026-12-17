@@ -1,0 +1,832 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow — Reports</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: '#C2410C',
+                hover: '#9A3412',
+                soft: '#FFF7ED',
+                border: '#FED7AA',
+              },
+              shell: '#F6F6F3',
+              canvas: '#FFFFFF',
+              subtle: '#F2F2EE',
+              border: {
+                DEFAULT: '#E5E5DF',
+                strong: '#D4D4CC',
+              },
+              ink: {
+                DEFAULT: '#18181B',
+                secondary: '#52525B',
+              },
+              success: {
+                DEFAULT: '#15803D',
+                dot: '#16A34A',
+                soft: '#F0FDF4',
+              },
+              warning: {
+                DEFAULT: '#B45309',
+                dot: '#D97706',
+                soft: '#FFFBEB',
+              },
+              danger: {
+                DEFAULT: '#B91C1C',
+                dot: '#DC2626',
+                soft: '#FEF2F2',
+                border: '#FECACA',
+              },
+              pastel: {
+                lavender: '#EEF2FF',
+                lavenderInk: '#3730A3',
+                sky: '#EFF6FF',
+                skyInk: '#1E40AF',
+                peach: '#FFF7ED',
+                peachInk: '#9A3412',
+                mint: '#ECFDF5',
+                mintInk: '#065F46',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            boxShadow: {
+              'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      }
+      .shell-glow {
+        background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-shell text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+  
+      <!-- Uncluttered Taskflow Sidebar (220px) -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-5">
+          <!-- Brand Mark -->
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <path d="M14 17.5h7"></path>
+                  <path d="M17.5 14v7"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+                <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+              </div>
+            </div>
+            <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+  
+          <!-- General Navigation -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+            <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+              <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">grid_view</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="../projectflow-board/ProjectFlowBoard.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                  <span>Projects</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">7</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                  <span>My Tasks</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+              </a>
+              <a href="../projectflow-calendar/ProjectFlowCalendar.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                <span>Calendar</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">group</span>
+                <span>Team Members</span>
+              </a>
+              <a href="../projectflow-communication/ProjectFlowCommunication.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">forum</span>
+                  <span>Communication</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">3</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink text-[13px] font-medium shadow-card border border-border/80">
+                <span class="material-symbols-outlined text-[17px] text-accent">bar_chart</span>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+  
+          <!-- Administration -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+            <div class="flex flex-col gap-0.5 text-[13px] text-ink-secondary">
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+                <span>User Management</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">settings</span>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Single Bottom Account Card -->
+        <div class="pt-3 border-t border-border">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+                <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+          </div>
+        </div>
+      </aside>
+  
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+        <!-- Compact Top Header (Single Export CSV CTA — no duplicate) -->
+        <header class="h-12 px-2 flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+              <span class="material-symbols-outlined text-[18px]">menu</span>
+            </button>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap">
+              <span class="hidden sm:inline">Suro Bharati Workspace</span>
+              <span class="material-symbols-outlined text-[14px] hidden sm:inline">chevron_right</span>
+              <span class="font-medium text-ink">Reports</span>
+            </nav>
+          </div>
+  
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative hidden sm:block w-60">
+              <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" placeholder="Search reports, tasks..." class="w-full h-8 pl-8 pr-10 text-xs bg-canvas border border-border rounded-md text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-subtle border border-border px-1 py-0.5 rounded">⌘K</kbd>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-md bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink relative shrink-0" aria-label="Notifications">
+              <span class="material-symbols-outlined text-[17px]">notifications</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent absolute top-1.5 right-1.5"></span>
+            </button>
+            <button type="button" onclick="showExportToast()" class="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium flex items-center gap-1.5 transition-colors shadow-card whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-[15px]">download</span>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </header>
+  
+        <!-- Main Rounded White Canvas Card -->
+        <main class="flex-1 bg-canvas rounded-2xl border border-border shadow-card p-4 lg:p-6 flex flex-col gap-6">
+          <!-- Title & Filter Bar -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">Reports &amp; Analytics</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Task velocity, priority distribution, and delivery health across Suro Bharati.</p>
+            </div>
+  
+            <!-- Filter Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="relative">
+                <label for="project-filter" class="sr-only">Filter by project</label>
+                <select id="project-filter" onchange="filterByProject(this.value)" class="h-8 pl-3 pr-8 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                  <option value="all">All projects (7)</option>
+                  <option value="PF-0001">PF-0001 · Annual Cultural Programme 2027</option>
+                  <option value="PF-0002">PF-0002 · Music and Dance Examination</option>
+                  <option value="PF-0003">PF-0003 · Student Admission Management</option>
+                  <option value="PF-0004">PF-0004 · Certificate Distribution</option>
+                  <option value="PF-0005">PF-0005 · Cultural Event Registration</option>
+                  <option value="PF-0006">PF-0006 · Website Development</option>
+                  <option value="PF-0007">PF-0007 · Website Automation</option>
+                </select>
+              </div>
+  
+              <div class="inline-flex items-center p-0.5 rounded-lg bg-subtle border border-border" role="group" aria-label="Date range">
+                <button type="button" onclick="setRange(this)" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium text-ink-secondary hover:text-ink transition-colors">7D</button>
+                <button type="button" onclick="setRange(this)" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium bg-canvas text-ink shadow-card transition-colors">30D</button>
+                <button type="button" onclick="setRange(this)" class="range-btn px-2.5 py-1 rounded-md text-xs font-medium text-ink-secondary hover:text-ink transition-colors">90D</button>
+              </div>
+            </div>
+          </div>
+  
+          <!-- KPI Summary Strip -->
+          <section aria-label="Key Metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 items-stretch">
+            <div class="p-4 rounded-xl bg-canvas border border-border shadow-card flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-ink-secondary">Total Tasks</span>
+                <span class="w-7 h-7 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]">assignment</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span id="kpi-total" class="text-2xl font-semibold text-ink tabular-nums">33</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-pastel-mint text-pastel-mintInk tabular-nums">+4 this week</span>
+              </div>
+            </div>
+  
+            <div class="p-4 rounded-xl bg-canvas border border-border shadow-card flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-ink-secondary">Completion Rate</span>
+                <span class="w-7 h-7 rounded-lg bg-pastel-mint text-pastel-mintInk flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]">check_circle</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span id="kpi-rate" class="text-2xl font-semibold text-ink tabular-nums">18%</span>
+                <span id="kpi-done" class="text-[11px] font-medium text-ink-secondary tabular-nums">6 of 33 done</span>
+              </div>
+            </div>
+  
+            <div class="p-4 rounded-xl bg-canvas border border-border shadow-card flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-ink-secondary">Overdue Tasks</span>
+                <span class="w-7 h-7 rounded-lg bg-danger-soft text-danger flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]">warning</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span id="kpi-overdue" class="text-2xl font-semibold text-danger tabular-nums">4</span>
+                <span class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-danger-soft text-danger">Needs review</span>
+              </div>
+            </div>
+  
+            <div class="p-4 rounded-xl bg-canvas border border-border shadow-card flex flex-col justify-between gap-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium text-ink-secondary">Active Contributors</span>
+                <span class="w-7 h-7 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center">
+                  <span class="material-symbols-outlined text-[16px]">groups</span>
+                </span>
+              </div>
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-2xl font-semibold text-ink tabular-nums">6</span>
+                <span class="text-[11px] font-medium text-ink-secondary tabular-nums">43% top rate</span>
+              </div>
+            </div>
+          </section>
+  
+          <!-- Row 1: Task Status & Priority Distribution -->
+          <section aria-label="Status and Priority Charts" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <!-- Task Status Report -->
+            <div class="p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Task Status Breakdown</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Current workflow distribution across 33 tasks</p>
+                </div>
+                <span class="text-[11px] font-medium text-ink-secondary bg-subtle px-2 py-1 rounded-md tabular-nums">Total: 33</span>
+              </div>
+  
+              <!-- Crisp SVG Bar Chart -->
+              <div class="w-full">
+                <svg viewBox="0 0 460 190" class="w-full h-auto" role="img" aria-label="Task status bar chart: To Do 13, In Progress 9, Under Review 5, Completed 6">
+                  <!-- Horizontal Gridlines -->
+                  <line x1="36" y1="24" x2="444" y2="24" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="59" x2="444" y2="59" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="94" x2="444" y2="94" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="129" x2="444" y2="129" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="164" x2="444" y2="164" stroke="#D4D4CC"></line>
+  
+                  <!-- Y-Axis Labels -->
+                  <text x="28" y="28" text-anchor="end" font-size="10" fill="#52525B">16</text>
+                  <text x="28" y="63" text-anchor="end" font-size="10" fill="#52525B">12</text>
+                  <text x="28" y="98" text-anchor="end" font-size="10" fill="#52525B">8</text>
+                  <text x="28" y="133" text-anchor="end" font-size="10" fill="#52525B">4</text>
+                  <text x="28" y="168" text-anchor="end" font-size="10" fill="#52525B">0</text>
+  
+                  <!-- To Do (13) -->
+                  <rect x="64" y="50" width="60" height="114" rx="6" fill="#C2410C"></rect>
+                  <text x="94" y="42" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">13</text>
+                  <text x="94" y="182" text-anchor="middle" font-size="11" fill="#52525B">To Do</text>
+  
+                  <!-- In Progress (9) -->
+                  <rect x="164" y="85" width="60" height="79" rx="6" fill="#D97706"></rect>
+                  <text x="194" y="77" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">9</text>
+                  <text x="194" y="182" text-anchor="middle" font-size="11" fill="#52525B">In Progress</text>
+  
+                  <!-- Under Review (5) -->
+                  <rect x="264" y="120" width="60" height="44" rx="6" fill="#3730A3"></rect>
+                  <text x="294" y="112" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">5</text>
+                  <text x="294" y="182" text-anchor="middle" font-size="11" fill="#52525B">Under Review</text>
+  
+                  <!-- Completed (6) -->
+                  <rect x="364" y="111" width="60" height="53" rx="6" fill="#16A34A"></rect>
+                  <text x="394" y="103" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">6</text>
+                  <text x="394" y="182" text-anchor="middle" font-size="11" fill="#52525B">Completed</text>
+                </svg>
+              </div>
+            </div>
+  
+            <!-- Priority Distribution -->
+            <div class="p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Priority Distribution</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Urgency mix across active deliverables</p>
+                </div>
+                <span class="text-[11px] font-medium text-accent bg-accent-soft px-2 py-1 rounded-md tabular-nums">4 Urgent</span>
+              </div>
+  
+              <div class="w-full">
+                <svg viewBox="0 0 460 190" class="w-full h-auto" role="img" aria-label="Priority distribution chart: Low 6, Medium 12, High 11, Urgent 4">
+                  <line x1="36" y1="24" x2="444" y2="24" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="59" x2="444" y2="59" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="94" x2="444" y2="94" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="129" x2="444" y2="129" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="36" y1="164" x2="444" y2="164" stroke="#D4D4CC"></line>
+  
+                  <text x="28" y="28" text-anchor="end" font-size="10" fill="#52525B">12</text>
+                  <text x="28" y="63" text-anchor="end" font-size="10" fill="#52525B">9</text>
+                  <text x="28" y="98" text-anchor="end" font-size="10" fill="#52525B">6</text>
+                  <text x="28" y="133" text-anchor="end" font-size="10" fill="#52525B">3</text>
+                  <text x="28" y="168" text-anchor="end" font-size="10" fill="#52525B">0</text>
+  
+                  <!-- Low (6) -->
+                  <rect x="64" y="94" width="60" height="70" rx="6" fill="#94A3B8"></rect>
+                  <text x="94" y="86" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">6</text>
+                  <text x="94" y="182" text-anchor="middle" font-size="11" fill="#52525B">Low</text>
+  
+                  <!-- Medium (12) -->
+                  <rect x="164" y="24" width="60" height="140" rx="6" fill="#D97706"></rect>
+                  <text x="194" y="16" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">12</text>
+                  <text x="194" y="182" text-anchor="middle" font-size="11" fill="#52525B">Medium</text>
+  
+                  <!-- High (11) -->
+                  <rect x="264" y="36" width="60" height="128" rx="6" fill="#C2410C"></rect>
+                  <text x="294" y="28" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">11</text>
+                  <text x="294" y="182" text-anchor="middle" font-size="11" fill="#52525B">High</text>
+  
+                  <!-- Urgent (4) -->
+                  <rect x="364" y="117" width="60" height="47" rx="6" fill="#DC2626"></rect>
+                  <text x="394" y="109" text-anchor="middle" font-size="11" font-weight="600" fill="#18181B">4</text>
+                  <text x="394" y="182" text-anchor="middle" font-size="11" fill="#52525B">Urgent</text>
+                </svg>
+              </div>
+            </div>
+          </section>
+  
+          <!-- Row 2: Weekly & Monthly Completion Velocity -->
+          <section aria-label="Completion Velocity" class="p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col gap-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-ink">Weekly &amp; Monthly Completion</h2>
+                <p class="text-xs text-ink-secondary mt-0.5">Tasks closed per week vs. monthly cumulative throughput</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs text-ink-secondary">
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-accent"></span>
+                  <span>Weekly Completed</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5">
+                  <span class="w-2.5 h-2.5 rounded-sm bg-success-dot"></span>
+                  <span>Monthly Completed</span>
+                </span>
+              </div>
+            </div>
+  
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Weekly Chart -->
+              <div class="flex flex-col gap-2">
+                <span class="text-xs font-medium text-ink-secondary">Weekly Throughput (Last 4 Weeks)</span>
+                <svg viewBox="0 0 380 140" class="w-full h-auto" role="img" aria-label="Weekly completion: Wk 1: 0, Wk 2: 0, Wk 3: 2, Wk 4: 4">
+                  <line x1="28" y1="18" x2="364" y2="18" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="48" x2="364" y2="48" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="78" x2="364" y2="78" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="108" x2="364" y2="108" stroke="#D4D4CC"></line>
+  
+                  <text x="20" y="22" text-anchor="end" font-size="10" fill="#52525B">4</text>
+                  <text x="20" y="52" text-anchor="end" font-size="10" fill="#52525B">3</text>
+                  <text x="20" y="82" text-anchor="end" font-size="10" fill="#52525B">2</text>
+                  <text x="20" y="112" text-anchor="end" font-size="10" fill="#52525B">0</text>
+  
+                  <rect x="52" y="104" width="44" height="4" rx="2" fill="#E5E5DF"></rect>
+                  <text x="74" y="126" text-anchor="middle" font-size="10" fill="#52525B">Nov 24</text>
+  
+                  <rect x="132" y="104" width="44" height="4" rx="2" fill="#E5E5DF"></rect>
+                  <text x="154" y="126" text-anchor="middle" font-size="10" fill="#52525B">Dec 1</text>
+  
+                  <rect x="212" y="63" width="44" height="45" rx="5" fill="#C2410C"></rect>
+                  <text x="234" y="56" text-anchor="middle" font-size="10" font-weight="600" fill="#18181B">2</text>
+                  <text x="234" y="126" text-anchor="middle" font-size="10" fill="#52525B">Dec 8</text>
+  
+                  <rect x="292" y="18" width="44" height="90" rx="5" fill="#C2410C"></rect>
+                  <text x="314" y="12" text-anchor="middle" font-size="10" font-weight="600" fill="#18181B">4</text>
+                  <text x="314" y="126" text-anchor="middle" font-size="10" fill="#52525B">Dec 15</text>
+                </svg>
+              </div>
+  
+              <!-- Monthly Chart -->
+              <div class="flex flex-col gap-2">
+                <span class="text-xs font-medium text-ink-secondary">Monthly Throughput (Q4 2026)</span>
+                <svg viewBox="0 0 380 140" class="w-full h-auto" role="img" aria-label="Monthly completion: Oct 0, Nov 0, Dec 6">
+                  <line x1="28" y1="18" x2="364" y2="18" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="48" x2="364" y2="48" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="78" x2="364" y2="78" stroke="#E5E5DF" stroke-dasharray="3 3"></line>
+                  <line x1="28" y1="108" x2="364" y2="108" stroke="#D4D4CC"></line>
+  
+                  <text x="20" y="22" text-anchor="end" font-size="10" fill="#52525B">8</text>
+                  <text x="20" y="52" text-anchor="end" font-size="10" fill="#52525B">6</text>
+                  <text x="20" y="82" text-anchor="end" font-size="10" fill="#52525B">4</text>
+                  <text x="20" y="112" text-anchor="end" font-size="10" fill="#52525B">0</text>
+  
+                  <rect x="72" y="104" width="52" height="4" rx="2" fill="#E5E5DF"></rect>
+                  <text x="98" y="126" text-anchor="middle" font-size="10" fill="#52525B">October</text>
+  
+                  <rect x="172" y="104" width="52" height="4" rx="2" fill="#E5E5DF"></rect>
+                  <text x="198" y="126" text-anchor="middle" font-size="10" fill="#52525B">November</text>
+  
+                  <rect x="272" y="40" width="52" height="68" rx="5" fill="#16A34A"></rect>
+                  <text x="298" y="33" text-anchor="middle" font-size="10" font-weight="600" fill="#18181B">6</text>
+                  <text x="298" y="126" text-anchor="middle" font-size="10" fill="#52525B">December</text>
+                </svg>
+              </div>
+            </div>
+          </section>
+  
+          <!-- Row 3: Project Completion Table -->
+          <section aria-label="Project Completion" class="rounded-xl border border-border bg-canvas shadow-card overflow-hidden">
+            <div class="px-4 py-3.5 border-b border-border flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-ink">Project Completion</h2>
+                <p class="text-xs text-ink-secondary mt-0.5">Delivery progress across all 7 active Suro Bharati initiatives</p>
+              </div>
+              <span class="text-xs font-medium text-ink-secondary tabular-nums">7 projects</span>
+            </div>
+  
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-subtle/70 border-b border-border text-[11px] font-semibold text-ink-secondary uppercase tracking-wider">
+                    <th class="py-2.5 px-4">Project</th>
+                    <th class="py-2.5 px-4 w-56">Progress</th>
+                    <th class="py-2.5 px-4 text-right w-24">Tasks</th>
+                  </tr>
+                </thead>
+                <tbody id="project-table-body" class="divide-y divide-border text-xs">
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0002">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0002</span>
+                      <span>Music and Dance Examination Management</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 33%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink tabular-nums">33%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">2/6</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0006">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0006</span>
+                      <span>Website Development and Maintenance</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 25%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink tabular-nums">25%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">1/4</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0005">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0005</span>
+                      <span>Cultural Event Registration</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 20%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink tabular-nums">20%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">1/5</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0003">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0003</span>
+                      <span>Student Admission Management</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 20%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink tabular-nums">20%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">1/5</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0001">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0001</span>
+                      <span>Annual Cultural Programme 2027</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 14%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink tabular-nums">14%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">1/7</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0004">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0004</span>
+                      <span>Certificate Distribution Programme</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 0%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink-secondary tabular-nums">0%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">0/5</td>
+                  </tr>
+  
+                  <tr class="project-row hover:bg-subtle/40 transition-colors" data-code="PF-0007">
+                    <td class="py-3 px-4 font-medium text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1.5">PF-0007</span>
+                      <span>Website Automation Development and Maintenance</span>
+                    </td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <div class="flex-1 h-2 rounded-full bg-subtle overflow-hidden">
+                          <div class="h-full rounded-full bg-accent" style="width: 0%;"></div>
+                        </div>
+                        <span class="w-9 text-right font-medium text-ink-secondary tabular-nums">0%</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-right text-ink-secondary tabular-nums">0/1</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+  
+          <!-- Row 4: Overdue Tasks & Member Completion -->
+          <section aria-label="Overdue Tasks and Member Performance" class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
+            <!-- Overdue Tasks -->
+            <div class="rounded-xl border border-border bg-canvas shadow-card overflow-hidden flex flex-col">
+              <div class="px-4 py-3.5 border-b border-border flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Overdue Tasks</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Deliverables past due date requiring action</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-danger-soft text-danger tabular-nums">4 overdue</span>
+              </div>
+  
+              <div class="divide-y divide-border flex-1">
+                <div class="overdue-row px-4 py-3 flex items-start justify-between gap-3 hover:bg-subtle/40 transition-colors" data-code="PF-0003">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1">TSK-0014</span>
+                      <span>Review incomplete applications</span>
+                    </p>
+                    <p class="text-[11px] text-ink-secondary mt-0.5">Student Admission Management</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-danger-soft text-danger shrink-0">Overdue</span>
+                </div>
+  
+                <div class="overdue-row px-4 py-3 flex items-start justify-between gap-3 hover:bg-subtle/40 transition-colors" data-code="PF-0005">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1">TSK-0023</span>
+                      <span>Reconcile payment confirmations</span>
+                    </p>
+                    <p class="text-[11px] text-ink-secondary mt-0.5">Cultural Event Registration</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-danger-soft text-danger shrink-0">Overdue</span>
+                </div>
+  
+                <div class="overdue-row px-4 py-3 flex items-start justify-between gap-3 hover:bg-subtle/40 transition-colors" data-code="PF-0001">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1">TSK-0005</span>
+                      <span>Collect costume measurements</span>
+                    </p>
+                    <p class="text-[11px] text-ink-secondary mt-0.5">Annual Cultural Programme 2027</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-danger-soft text-danger shrink-0">Overdue</span>
+                </div>
+  
+                <div class="overdue-row px-4 py-3 flex items-start justify-between gap-3 hover:bg-subtle/40 transition-colors" data-code="PF-0007">
+                  <div class="min-w-0">
+                    <p class="text-xs font-semibold text-ink">
+                      <span class="text-ink-secondary tabular-nums mr-1">TSK-0033</span>
+                      <span>R&amp;D Automation Audit</span>
+                    </p>
+                    <p class="text-[11px] text-ink-secondary mt-0.5">Website Automation Development and Maintenance</p>
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-danger-soft text-danger shrink-0">Overdue</span>
+                </div>
+              </div>
+            </div>
+  
+            <!-- Member Completion -->
+            <div class="rounded-xl border border-border bg-canvas shadow-card overflow-hidden flex flex-col">
+              <div class="px-4 py-3.5 border-b border-border flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-semibold text-ink">Member Completion</h2>
+                  <p class="text-xs text-ink-secondary mt-0.5">Individual task closure rate across 6 members</p>
+                </div>
+                <span class="text-xs font-medium text-ink-secondary tabular-nums">Sorted by rate</span>
+              </div>
+  
+              <div class="divide-y divide-border flex-1">
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[11px] font-semibold shrink-0">DM</span>
+                    <span class="text-xs font-medium text-ink truncate">Dev Malhotra</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">3/7</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-success-dot" style="width: 43%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink tabular-nums">43%</span>
+                  </div>
+                </div>
+  
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[11px] font-semibold shrink-0">AD</span>
+                    <span class="text-xs font-medium text-ink truncate">Arjun Das</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">1/4</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 25%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink tabular-nums">25%</span>
+                  </div>
+                </div>
+  
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[11px] font-semibold shrink-0">LB</span>
+                    <span class="text-xs font-medium text-ink truncate">Leela Banerjee</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">1/6</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 17%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink tabular-nums">17%</span>
+                  </div>
+                </div>
+  
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">NP</span>
+                    <span class="text-xs font-medium text-ink truncate">Nisha Patel</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">1/7</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 14%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink tabular-nums">14%</span>
+                  </div>
+                </div>
+  
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-subtle text-ink flex items-center justify-center text-[11px] font-semibold shrink-0">IQ</span>
+                    <span class="text-xs font-medium text-ink truncate">Imran Qureshi</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">1/8</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 13%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink tabular-nums">13%</span>
+                  </div>
+                </div>
+  
+                <div class="px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-7 h-7 rounded-full bg-subtle text-ink-secondary flex items-center justify-center text-[11px] font-semibold shrink-0">KN</span>
+                    <span class="text-xs font-medium text-ink truncate">Kavya Nair</span>
+                  </div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span class="text-xs text-ink-secondary tabular-nums">0/4</span>
+                    <div class="w-20 h-1.5 rounded-full bg-subtle overflow-hidden">
+                      <div class="h-full rounded-full bg-accent" style="width: 0%;"></div>
+                    </div>
+                    <span class="w-9 text-right text-xs font-semibold text-ink-secondary tabular-nums">0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  
+    <!-- Export Toast -->
+    <div id="export-toast" hidden class="fixed bottom-4 right-4 z-50 px-3.5 py-2.5 rounded-xl bg-ink text-white text-xs font-medium shadow-card flex items-center gap-2">
+      <span class="material-symbols-outlined text-[16px] text-success-dot">check_circle</span>
+      <span>Report snapshot prepared for CSV export.</span>
+    </div>
+  
+    <script>
+      function toggleSidebar(open) {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+  
+      function setRange(btn) {
+        document.querySelectorAll('.range-btn').forEach((el) => {
+          el.classList.remove('bg-canvas', 'text-ink', 'shadow-card');
+          el.classList.add('text-ink-secondary');
+        });
+        btn.classList.add('bg-canvas', 'text-ink', 'shadow-card');
+        btn.classList.remove('text-ink-secondary');
+      }
+  
+      function filterByProject(code) {
+        document.querySelectorAll('.project-row').forEach((row) => {
+          row.hidden = code !== 'all' && row.getAttribute('data-code') !== code;
+        });
+        document.querySelectorAll('.overdue-row').forEach((row) => {
+          row.hidden = code !== 'all' && row.getAttribute('data-code') !== code;
+        });
+      }
+  
+      function showExportToast() {
+        const toast = document.getElementById('export-toast');
+        toast.hidden = false;
+        setTimeout(() => {
+          toast.hidden = true;
+        }, 2500);
+      }
+    </script>
+  
+  
+  </body></html>

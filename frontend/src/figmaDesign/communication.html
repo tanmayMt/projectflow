@@ -1,0 +1,637 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow — Communication</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: '#C2410C',
+                hover: '#9A3412',
+                soft: '#FFF7ED',
+                border: '#FED7AA',
+              },
+              shell: '#F6F6F3',
+              canvas: '#FFFFFF',
+              subtle: '#F2F2EE',
+              border: {
+                DEFAULT: '#E5E5DF',
+                strong: '#D4D4CC',
+              },
+              ink: {
+                DEFAULT: '#18181B',
+                secondary: '#52525B',
+              },
+              success: {
+                DEFAULT: '#15803D',
+                dot: '#16A34A',
+                soft: '#F0FDF4',
+              },
+              danger: {
+                DEFAULT: '#B91C1C',
+                dot: '#DC2626',
+                soft: '#FEF2F2',
+                border: '#FECACA',
+              },
+              pastel: {
+                lavender: '#EEF2FF',
+                lavenderInk: '#3730A3',
+                sky: '#EFF6FF',
+                skyInk: '#1E40AF',
+                peach: '#FFF7ED',
+                peachInk: '#9A3412',
+                mint: '#ECFDF5',
+                mintInk: '#065F46',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            boxShadow: {
+              'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      }
+      .shell-glow {
+        background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-shell text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+  
+      <!-- Uncluttered Taskflow Sidebar (220px) -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-5">
+          <!-- Brand Mark (Bespoke Geometric Monogram) -->
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <path d="M14 17.5h7"></path>
+                  <path d="M17.5 14v7"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+                <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+              </div>
+            </div>
+            <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+  
+          <!-- General Navigation -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+            <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+              <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">grid_view</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="../projectflow-board/ProjectFlowBoard.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                  <span>Projects</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">6</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                  <span>My Tasks</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+              </a>
+              <a href="../projectflow-calendar/ProjectFlowCalendar.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                <span>Calendar</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">group</span>
+                <span>Team Members</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg bg-canvas text-ink text-[13px] font-medium shadow-card border border-border/80">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px] text-accent">forum</span>
+                  <span>Communication</span>
+                </span>
+                <span class="text-[11px] font-semibold text-accent bg-accent-soft px-1.5 py-0.5 rounded-full tabular-nums">3</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+  
+          <!-- Administration -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+            <div class="flex flex-col gap-0.5 text-[13px] text-ink-secondary">
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+                <span>User Management</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">settings</span>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Single Bottom Account Card -->
+        <div class="pt-3 border-t border-border">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+                <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+          </div>
+        </div>
+      </aside>
+  
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+        <!-- Compact Top Header -->
+        <header class="h-12 px-2 flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+              <span class="material-symbols-outlined text-[18px]">menu</span>
+            </button>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap">
+              <span class="hidden sm:inline">Suro Bharati Workspace</span>
+              <span class="material-symbols-outlined text-[14px] hidden sm:inline">chevron_right</span>
+              <span class="font-medium text-ink">Communication</span>
+            </nav>
+          </div>
+  
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative hidden sm:block w-60">
+              <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" placeholder="Search discussions, @mentions..." class="w-full h-8 pl-8 pr-10 text-xs bg-canvas border border-border rounded-md text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-subtle border border-border px-1 py-0.5 rounded">⌘K</kbd>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-md bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink relative shrink-0" aria-label="Notifications">
+              <span class="material-symbols-outlined text-[17px]">notifications</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent absolute top-1.5 right-1.5"></span>
+            </button>
+            <button type="button" onclick="focusComposer()" class="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium flex items-center gap-1.5 transition-colors shadow-card whitespace-nowrap shrink-0">
+              <span class="material-symbols-outlined text-[15px]">add</span>
+              <span>New Discussion</span>
+            </button>
+          </div>
+        </header>
+  
+        <!-- Main Rounded White Canvas Card -->
+        <main class="flex-1 bg-canvas rounded-2xl border border-border shadow-card p-4 lg:p-6 flex flex-col gap-5">
+          <!-- Page Title & Summary Strip -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">Communication</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Project discussions, threaded replies, and teammate mentions across Suro Bharati.</p>
+            </div>
+  
+            <!-- Filter Tabs (All / Mentions / Pinned) -->
+            <div class="inline-flex items-center p-0.5 rounded-lg bg-subtle border border-border self-start sm:self-auto" role="tablist" aria-label="Message filter">
+              <button type="button" role="tab" aria-selected="true" onclick="setFilter(&#39;all&#39;, this)" class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium bg-canvas text-ink shadow-card transition-colors whitespace-nowrap">All Messages</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setFilter(&#39;mentions&#39;, this)" class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Mentions (@me)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setFilter(&#39;pinned&#39;, this)" class="filter-tab px-3 py-1.5 rounded-md text-xs font-medium text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Pinned (2)</button>
+            </div>
+          </div>
+  
+          <!-- Mobile Project Switcher -->
+          <div class="lg:hidden">
+            <label for="mobile-channel-select" class="sr-only">Select Project Channel</label>
+            <select id="mobile-channel-select" onchange="selectChannel(this.value)" class="w-full h-9 text-xs font-medium bg-canvas border border-border rounded-lg text-ink px-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <option value="website">Website Automation Development and Maintenance (3 unread)</option>
+              <option value="recital">Annual Recital — Stage Ops (1 mention)</option>
+              <option value="admissions">Academic Enrollment &amp; Admissions</option>
+              <option value="ledger">Fee Ledger &amp; Receipts</option>
+            </select>
+          </div>
+  
+          <!-- Two-Column Workspace: Left Project Channels + Right Active Thread -->
+          <div class="grid grid-cols-1 lg:grid-cols-[276px_minmax(0,1fr)] gap-5 items-stretch flex-1">
+            <!-- Left Channel Directory -->
+            <aside aria-label="Project Channels" class="hidden lg:flex flex-col justify-between gap-4 p-3.5 rounded-xl bg-subtle/60 border border-border">
+              <div class="flex flex-col gap-4">
+                <div>
+                  <div class="flex items-center justify-between px-1 mb-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">Project Channels</span>
+                    <span class="text-[11px] font-medium text-ink-secondary tabular-nums">4 active</span>
+                  </div>
+                  <div id="channel-list" class="flex flex-col gap-1.5">
+                    <button type="button" data-channel="website" onclick="selectChannel(&#39;website&#39;)" class="channel-btn w-full text-left p-2.5 rounded-xl bg-canvas border border-accent-border shadow-card transition-colors">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-semibold text-ink leading-snug">Website Automation Development and Maintenance</span>
+                        <span class="text-[10px] font-semibold text-white bg-accent px-1.5 py-0.5 rounded-full tabular-nums shrink-0">3</span>
+                      </div>
+                      <p class="text-[11px] text-ink-secondary mt-1 truncate">Kavita: Fee receipt template is verified...</p>
+                    </button>
+  
+                    <button type="button" data-channel="recital" onclick="selectChannel(&#39;recital&#39;)" class="channel-btn w-full text-left p-2.5 rounded-xl bg-transparent border border-transparent hover:bg-canvas/80 hover:border-border transition-colors">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-medium text-ink leading-snug">Annual Recital — Stage Ops</span>
+                        <span class="text-[10px] font-semibold text-accent bg-accent-soft px-1.5 py-0.5 rounded-full shrink-0">@me</span>
+                      </div>
+                      <p class="text-[11px] text-ink-secondary mt-1 truncate">Rohan: Lighting cues synced with stage...</p>
+                    </button>
+  
+                    <button type="button" data-channel="admissions" onclick="selectChannel(&#39;admissions&#39;)" class="channel-btn w-full text-left p-2.5 rounded-xl bg-transparent border border-transparent hover:bg-canvas/80 hover:border-border transition-colors">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-medium text-ink leading-snug">Academic Enrollment &amp; Admissions</span>
+                        <span class="text-[11px] text-ink-secondary tabular-nums shrink-0">10:02</span>
+                      </div>
+                      <p class="text-[11px] text-ink-secondary mt-1 truncate">Ananya: 42 new vocal applications...</p>
+                    </button>
+  
+                    <button type="button" data-channel="ledger" onclick="selectChannel(&#39;ledger&#39;)" class="channel-btn w-full text-left p-2.5 rounded-xl bg-transparent border border-transparent hover:bg-canvas/80 hover:border-border transition-colors">
+                      <div class="flex items-start justify-between gap-2">
+                        <span class="text-xs font-medium text-ink leading-snug">Fee Ledger &amp; Receipts</span>
+                        <span class="text-[11px] text-ink-secondary tabular-nums shrink-0">Dec 15</span>
+                      </div>
+                      <p class="text-[11px] text-ink-secondary mt-1 truncate">Meera: Monthly audit export ready.</p>
+                    </button>
+                  </div>
+                </div>
+  
+                <!-- Online Teammates -->
+                <div class="pt-3 border-t border-border">
+                  <span class="block px-1 mb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">Active in Workspace</span>
+                  <div class="flex flex-col gap-1.5">
+                    <button type="button" onclick="insertMention(&#39;Ananya Rao&#39;)" class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-canvas text-left transition-colors">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-semibold shrink-0">AR</span>
+                        <span class="text-xs font-medium text-ink truncate">Ananya Rao</span>
+                      </span>
+                      <span class="w-2 h-2 rounded-full bg-success-dot shrink-0" title="Online"></span>
+                    </button>
+                    <button type="button" onclick="insertMention(&#39;Rohan Deshmukh&#39;)" class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-canvas text-left transition-colors">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-semibold shrink-0">RD</span>
+                        <span class="text-xs font-medium text-ink truncate">Rohan Deshmukh</span>
+                      </span>
+                      <span class="w-2 h-2 rounded-full bg-success-dot shrink-0" title="Online"></span>
+                    </button>
+                    <button type="button" onclick="insertMention(&#39;Kavita Nair&#39;)" class="flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-canvas text-left transition-colors">
+                      <span class="flex items-center gap-2 min-w-0">
+                        <span class="w-6 h-6 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[10px] font-semibold shrink-0">KN</span>
+                        <span class="text-xs font-medium text-ink truncate">Kavita Nair</span>
+                      </span>
+                      <span class="w-2 h-2 rounded-full bg-success-dot shrink-0" title="Online"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+  
+              <p class="px-1 text-[11px] text-ink-secondary">Click any teammate to @mention in your reply.</p>
+            </aside>
+  
+            <!-- Right Active Discussion Pane -->
+            <section aria-label="Active Project Discussion" class="flex flex-col justify-between rounded-xl border border-border bg-canvas overflow-hidden">
+              <!-- Channel Header -->
+              <div class="px-4 py-3.5 border-b border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-subtle/40">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 id="active-channel-title" class="text-sm font-semibold text-ink">Website Automation Development and Maintenance</h2>
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-success-soft text-success">
+                      <span class="w-1.5 h-1.5 rounded-full bg-success-dot"></span>
+                      <span>Active Sprint</span>
+                    </span>
+                  </div>
+                  <p id="active-channel-meta" class="text-xs text-ink-secondary mt-0.5">6 project members · 12 messages · Last activity 11:04 AM</p>
+                </div>
+  
+                <!-- Participant Stack -->
+                <div class="flex items-center gap-2 shrink-0">
+                  <div class="flex -space-x-2">
+                    <span class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk border-2 border-canvas flex items-center justify-center text-[10px] font-semibold" title="Meera Iyer">MI</span>
+                    <span class="w-7 h-7 rounded-full bg-pastel-sky text-pastel-skyInk border-2 border-canvas flex items-center justify-center text-[10px] font-semibold" title="Ananya Rao">AR</span>
+                    <span class="w-7 h-7 rounded-full bg-pastel-lavender text-pastel-lavenderInk border-2 border-canvas flex items-center justify-center text-[10px] font-semibold" title="Rohan Deshmukh">RD</span>
+                    <span class="w-7 h-7 rounded-full bg-pastel-mint text-pastel-mintInk border-2 border-canvas flex items-center justify-center text-[10px] font-semibold" title="Kavita Nair">KN</span>
+                  </div>
+                  <span class="text-xs font-medium text-ink-secondary">+2</span>
+                </div>
+              </div>
+  
+              <!-- Pinned Announcement Strip -->
+              <div id="pinned-banner" class="mx-4 mt-4 px-3.5 py-2.5 rounded-xl bg-pastel-peach/70 border border-accent-border flex items-start justify-between gap-3">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="material-symbols-outlined text-[16px] text-accent mt-0.5 shrink-0">push_pin</span>
+                  <p class="text-xs text-ink leading-relaxed">
+                    <span class="font-semibold">Pinned by Meera Iyer:</span>
+                    <span id="pinned-text">Admission portal form goes live Friday 10:00 AM IST — please verify all payment webhook logs before EOD.</span>
+                  </p>
+                </div>
+                <span class="text-[11px] font-medium text-accent shrink-0 whitespace-nowrap">Dec 16</span>
+              </div>
+  
+              <!-- Discussion Feed -->
+              <div id="message-feed" class="flex-1 p-4 flex flex-col gap-4">
+                <!-- Date Divider -->
+                <div class="flex items-center gap-3">
+                  <div class="h-px flex-1 bg-border"></div>
+                  <span class="text-[11px] font-medium text-ink-secondary">Today · Dec 16, 2026</span>
+                  <div class="h-px flex-1 bg-border"></div>
+                </div>
+  
+                <!-- Message 1 -->
+                <article class="msg-item flex items-start gap-3" data-mention="false" data-pinned="true">
+                  <div class="w-8 h-8 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-xs font-semibold shrink-0">RD</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      <span class="text-xs font-semibold text-ink">Rohan Deshmukh</span>
+                      <span class="text-[11px] text-ink-secondary">Frontend Lead</span>
+                      <span class="text-[11px] text-ink-secondary tabular-nums">09:42 AM</span>
+                    </div>
+                    <p class="text-[13px] text-ink leading-relaxed mt-1">
+                      Updated the online admission form validation and mobile stepper. All required fields now surface inline error states before submission.
+                    </p>
+                    <div class="mt-2 flex items-center gap-2 flex-wrap">
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-subtle border border-border text-xs font-medium text-ink">
+                        <span class="material-symbols-outlined text-[15px] text-accent">description</span>
+                        <span>admission-form-v2.pdf</span>
+                        <span class="text-[11px] text-ink-secondary tabular-nums">1.4 MB</span>
+                      </span>
+                      <button type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-subtle hover:bg-border/60 text-[11px] font-medium text-ink-secondary transition-colors">
+                        <span class="material-symbols-outlined text-[14px]">thumb_up</span>
+                        <span class="tabular-nums">3</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+  
+                <!-- Message 2 with Threaded Reply -->
+                <article class="msg-item flex items-start gap-3" data-mention="true" data-pinned="false">
+                  <div class="w-8 h-8 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-xs font-semibold shrink-0">AR</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      <span class="text-xs font-semibold text-ink">Ananya Rao</span>
+                      <span class="text-[11px] text-ink-secondary">Admissions Coordinator</span>
+                      <span class="text-[11px] text-ink-secondary tabular-nums">10:15 AM</span>
+                    </div>
+                    <p class="text-[13px] text-ink leading-relaxed mt-1">
+                      Tested on iOS Safari — looks clean! <span class="px-1.5 py-0.5 rounded bg-accent-soft text-accent font-medium">@Meera Iyer</span> can you confirm if the Bharatanatyam &amp; Hindustani Vocal batch dropdowns match the new term sheet?
+                    </p>
+  
+                    <!-- Nested Reply -->
+                    <div class="mt-2.5 pl-3 border-l-2 border-border flex items-start gap-2.5">
+                      <div class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0 mt-0.5">MI</div>
+                      <div class="min-w-0">
+                        <div class="flex items-baseline gap-2 flex-wrap">
+                          <span class="text-xs font-semibold text-ink">Meera Iyer</span>
+                          <span class="text-[10px] font-semibold text-accent uppercase">Admin</span>
+                          <span class="text-[11px] text-ink-secondary tabular-nums">10:28 AM</span>
+                        </div>
+                        <p class="text-xs text-ink-secondary leading-relaxed mt-0.5">
+                          Confirmed! Both batch codes are synced. Also looped in <span class="text-ink font-medium">@Kavita Nair</span> to verify the fee receipt PDF.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+  
+                <!-- Message 3 with Linked Task Chip -->
+                <article class="msg-item flex items-start gap-3" data-mention="true" data-pinned="true">
+                  <div class="w-8 h-8 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-xs font-semibold shrink-0">KN</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-baseline gap-2 flex-wrap">
+                      <span class="text-xs font-semibold text-ink">Kavita Nair</span>
+                      <span class="text-[11px] text-ink-secondary">Finance &amp; Ledger</span>
+                      <span class="text-[11px] text-ink-secondary tabular-nums">11:04 AM</span>
+                    </div>
+                    <p class="text-[13px] text-ink leading-relaxed mt-1">
+                      Fee receipt template is verified and passing test transactions. Marking the reconciliation task ready for review.
+                    </p>
+                    <div class="mt-2 flex items-center gap-2 flex-wrap">
+                      <a href="../projectflow-board/ProjectFlowBoard.html" class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-subtle hover:bg-canvas border border-border text-xs transition-colors">
+                        <span class="material-symbols-outlined text-[15px] text-accent">check_circle</span>
+                        <span class="font-semibold text-ink tabular-nums">PF-142</span>
+                        <span class="text-ink-secondary">Reconcile fee payments</span>
+                        <span class="px-1.5 py-0.5 rounded bg-pastel-mint text-pastel-mintInk text-[10px] font-medium">In Review</span>
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              </div>
+  
+              <!-- Interactive Rich Composer -->
+              <div class="p-3.5 border-t border-border bg-subtle/40 relative">
+                <!-- Mention Autocomplete Popover -->
+                <div id="mention-popover" hidden class="absolute bottom-full left-4 mb-2 w-64 rounded-xl bg-canvas border border-border shadow-card p-1.5 z-20">
+                  <p class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-ink-secondary">Mention Teammate</p>
+                  <button type="button" onclick="insertMention(&#39;Ananya Rao&#39;)" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-subtle text-left text-xs text-ink">
+                    <span class="w-5 h-5 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-semibold">AR</span>
+                    <span class="font-medium">Ananya Rao</span>
+                    <span class="text-[11px] text-ink-secondary ml-auto">Admissions</span>
+                  </button>
+                  <button type="button" onclick="insertMention(&#39;Rohan Deshmukh&#39;)" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-subtle text-left text-xs text-ink">
+                    <span class="w-5 h-5 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-semibold">RD</span>
+                    <span class="font-medium">Rohan Deshmukh</span>
+                    <span class="text-[11px] text-ink-secondary ml-auto">Frontend</span>
+                  </button>
+                  <button type="button" onclick="insertMention(&#39;Kavita Nair&#39;)" class="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-subtle text-left text-xs text-ink">
+                    <span class="w-5 h-5 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[10px] font-semibold">KN</span>
+                    <span class="font-medium">Kavita Nair</span>
+                    <span class="text-[11px] text-ink-secondary ml-auto">Finance</span>
+                  </button>
+                </div>
+  
+                <form onsubmit="sendMessage(event)" class="rounded-xl bg-canvas border border-border focus-within:border-accent-border focus-within:ring-2 focus-within:ring-accent/20 transition-shadow">
+                  <label for="message-input" class="sr-only">Write a message</label>
+                  <textarea id="message-input" rows="2" placeholder="Write a message in Website Automation... Use @ to mention teammates" class="w-full px-3.5 pt-3 pb-1 text-xs text-ink placeholder:text-ink-secondary bg-transparent border-0 resize-none focus:ring-0 focus:outline-none"></textarea>
+                  <div class="px-3 pb-2.5 pt-1 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-1">
+                      <button type="button" onclick="toggleMentionPopover()" class="h-7 px-2 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle text-xs font-medium inline-flex items-center gap-1 transition-colors" title="Mention teammate">
+                        <span class="material-symbols-outlined text-[16px]">alternate_email</span>
+                        <span class="hidden sm:inline">Mention</span>
+                      </button>
+                      <button type="button" class="h-7 px-2 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle text-xs font-medium inline-flex items-center gap-1 transition-colors" title="Attach file">
+                        <span class="material-symbols-outlined text-[16px]">attach_file</span>
+                        <span class="hidden sm:inline">Attach</span>
+                      </button>
+                      <button type="button" onclick="insertTaskRef()" class="h-7 px-2 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle text-xs font-medium inline-flex items-center gap-1 transition-colors" title="Link task">
+                        <span class="material-symbols-outlined text-[16px]">link</span>
+                        <span class="hidden sm:inline">Task</span>
+                      </button>
+                    </div>
+  
+                    <button type="submit" class="h-8 px-3.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium inline-flex items-center gap-1.5 transition-colors shadow-card whitespace-nowrap">
+                      <span>Send Message</span>
+                      <span class="material-symbols-outlined text-[15px]">send</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  
+    <script>
+      const channelData = {
+        website: {
+          title: 'Website Automation Development and Maintenance',
+          meta: '6 project members · 12 messages · Last activity 11:04 AM',
+          pinned: 'Admission portal form goes live Friday 10:00 AM IST — please verify all payment webhook logs before EOD.',
+        },
+        recital: {
+          title: 'Annual Recital — Stage Ops',
+          meta: '5 project members · 5 messages · Last activity 10:40 AM',
+          pinned: 'Final lighting cue sheet and costume inventory check scheduled for Dec 18 at 4:00 PM.',
+        },
+        admissions: {
+          title: 'Academic Enrollment & Admissions',
+          meta: '4 project members · 8 messages · Last activity 10:02 AM',
+          pinned: 'Student eligibility list for winter classical batch closes Dec 19.',
+        },
+        ledger: {
+          title: 'Fee Ledger & Receipts',
+          meta: '3 project members · 3 messages · Last activity Dec 15',
+          pinned: 'All December UPI and card receipts must reconcile against bank settlement batch #409.',
+        },
+      };
+  
+      function toggleSidebar(open) {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+  
+      function selectChannel(id) {
+        const data = channelData[id];
+        if (!data) return;
+        document.getElementById('active-channel-title').textContent = data.title;
+        document.getElementById('active-channel-meta').textContent = data.meta;
+        document.getElementById('pinned-text').textContent = data.pinned;
+        document.getElementById('message-input').placeholder = `Write a message in ${data.title.split(' ')[0]}... Use @ to mention teammates`;
+  
+        document.querySelectorAll('.channel-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-channel') === id;
+          btn.classList.toggle('bg-canvas', isActive);
+          btn.classList.toggle('border-accent-border', isActive);
+          btn.classList.toggle('shadow-card', isActive);
+          btn.classList.toggle('bg-transparent', !isActive);
+          btn.classList.toggle('border-transparent', !isActive);
+        });
+      }
+  
+      function setFilter(mode, tabEl) {
+        document.querySelectorAll('.filter-tab').forEach((t) => {
+          t.classList.remove('bg-canvas', 'text-ink', 'shadow-card');
+          t.classList.add('text-ink-secondary');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tabEl.classList.add('bg-canvas', 'text-ink', 'shadow-card');
+        tabEl.classList.remove('text-ink-secondary');
+        tabEl.setAttribute('aria-selected', 'true');
+  
+        document.querySelectorAll('.msg-item').forEach((item) => {
+          if (mode === 'all') {
+            item.hidden = false;
+          } else if (mode === 'mentions') {
+            item.hidden = item.getAttribute('data-mention') !== 'true';
+          } else if (mode === 'pinned') {
+            item.hidden = item.getAttribute('data-pinned') !== 'true';
+          }
+        });
+      }
+  
+      function toggleMentionPopover() {
+        const pop = document.getElementById('mention-popover');
+        pop.hidden = !pop.hidden;
+      }
+  
+      function insertMention(name) {
+        const input = document.getElementById('message-input');
+        input.value = (input.value ? input.value.trimEnd() + ' ' : '') + `@${name} `;
+        document.getElementById('mention-popover').hidden = true;
+        input.focus();
+      }
+  
+      function insertTaskRef() {
+        const input = document.getElementById('message-input');
+        input.value = (input.value ? input.value.trimEnd() + ' ' : '') + 'PF-142 ';
+        input.focus();
+      }
+  
+      function focusComposer() {
+        document.getElementById('message-input').focus();
+      }
+  
+      function sendMessage(event) {
+        event.preventDefault();
+        const input = document.getElementById('message-input');
+        const text = input.value.trim();
+        if (!text) return;
+  
+        const feed = document.getElementById('message-feed');
+        const article = document.createElement('article');
+        article.className = 'msg-item flex items-start gap-3';
+        article.setAttribute('data-mention', text.includes('@') ? 'true' : 'false');
+        article.setAttribute('data-pinned', 'false');
+  
+        const safeText = text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/(@[A-Za-z]+(?:\s[A-Za-z]+)?)/g, '<span class="px-1.5 py-0.5 rounded bg-accent-soft text-accent font-medium">$1</span>');
+  
+        article.innerHTML = `
+          <div class="w-8 h-8 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-xs font-semibold shrink-0">MI</div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-baseline gap-2 flex-wrap">
+              <span class="text-xs font-semibold text-ink">Meera Iyer</span>
+              <span class="text-[10px] font-semibold text-accent uppercase">Admin</span>
+              <span class="text-[11px] text-ink-secondary tabular-nums">Just now</span>
+            </div>
+            <p class="text-[13px] text-ink leading-relaxed mt-1">${safeText}</p>
+          </div>
+        `;
+        feed.appendChild(article);
+        input.value = '';
+      }
+    </script>
+  
+  
+  </body></html>

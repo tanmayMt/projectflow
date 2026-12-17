@@ -1,0 +1,689 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectFlow — Documents</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              accent: {
+                DEFAULT: '#C2410C',
+                hover: '#9A3412',
+                soft: '#FFF7ED',
+                border: '#FED7AA',
+              },
+              shell: '#F6F6F3',
+              canvas: '#FFFFFF',
+              subtle: '#F2F2EE',
+              border: {
+                DEFAULT: '#E5E5DF',
+                strong: '#D4D4CC',
+              },
+              ink: {
+                DEFAULT: '#18181B',
+                secondary: '#52525B',
+              },
+              success: {
+                DEFAULT: '#15803D',
+                dot: '#16A34A',
+                soft: '#F0FDF4',
+              },
+              warning: {
+                DEFAULT: '#B45309',
+                dot: '#D97706',
+                soft: '#FFFBEB',
+              },
+              danger: {
+                DEFAULT: '#B91C1C',
+                dot: '#DC2626',
+                soft: '#FEF2F2',
+                border: '#FECACA',
+              },
+              pastel: {
+                lavender: '#EEF2FF',
+                lavenderInk: '#3730A3',
+                sky: '#EFF6FF',
+                skyInk: '#1E40AF',
+                peach: '#FFF7ED',
+                peachInk: '#9A3412',
+                mint: '#ECFDF5',
+                mintInk: '#065F46',
+              },
+            },
+            fontFamily: {
+              sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            },
+            boxShadow: {
+              'card': '0 1px 2px 0 rgba(24, 24, 27, 0.04)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+        font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      }
+      .shell-glow {
+        background: linear-gradient(180deg, rgba(254, 215, 170, 0.32) 0%, rgba(246, 246, 243, 1) 120px);
+      }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body class="bg-shell text-ink font-sans antialiased">
+    <div class="min-h-[1024px] flex shell-glow" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <!-- Mobile Sidebar Backdrop -->
+      <div id="sidebar-backdrop" class="fixed inset-0 bg-ink/30 z-30 hidden lg:hidden" onclick="toggleSidebar(false)"></div>
+  
+      <!-- Uncluttered Taskflow Sidebar (220px) -->
+      <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-[220px] min-h-[1024px] bg-shell lg:bg-transparent flex flex-col justify-between p-3 transition-transform duration-200 -translate-x-full lg:translate-x-0 lg:static lg:shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <div class="flex flex-col gap-5">
+          <!-- Brand Mark -->
+          <div class="flex items-center justify-between px-2 pt-1">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-lg bg-accent flex items-center justify-center shadow-card" aria-hidden="true">
+                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                  <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                  <path d="M14 17.5h7"></path>
+                  <path d="M17.5 14v7"></path>
+                </svg>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-sm font-semibold text-ink leading-tight tracking-tight">ProjectFlow</span>
+                <span class="text-[11px] font-medium text-ink-secondary leading-tight">Suro Bharati</span>
+              </div>
+            </div>
+            <button type="button" class="lg:hidden p-1 rounded-md text-ink-secondary hover:bg-subtle" aria-label="Close navigation" onclick="toggleSidebar(false)">
+              <span class="material-symbols-outlined text-[16px]">close</span>
+            </button>
+          </div>
+  
+          <!-- General Navigation -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">General</p>
+            <nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+              <a href="../projectflow-dashboard-taskflow/ProjectFlowDashboardTaskflow.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">grid_view</span>
+                <span>Dashboard</span>
+              </a>
+              <a href="../projectflow-board/ProjectFlowBoard.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">folder_open</span>
+                  <span>Projects</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">7</span>
+              </a>
+              <a href="#" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">task_alt</span>
+                  <span>My Tasks</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">26</span>
+              </a>
+              <a href="../projectflow-calendar/ProjectFlowCalendar.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">calendar_today</span>
+                <span>Calendar</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">group</span>
+                <span>Team Members</span>
+              </a>
+              <a href="../projectflow-communication/ProjectFlowCommunication.html" class="flex items-center justify-between px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[17px]">forum</span>
+                  <span>Communication</span>
+                </span>
+                <span class="text-[11px] text-ink-secondary tabular-nums">3</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg bg-canvas text-ink text-[13px] font-medium shadow-card border border-border/80">
+                <span class="material-symbols-outlined text-[17px] text-accent">description</span>
+                <span>Documents</span>
+              </a>
+              <a href="../projectflow-reports/ProjectFlowReports.html" class="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-ink-secondary hover:bg-canvas/60 hover:text-ink text-[13px] font-medium transition-colors">
+                <span class="material-symbols-outlined text-[17px]">bar_chart</span>
+                <span>Reports</span>
+              </a>
+            </nav>
+          </div>
+  
+          <!-- Administration -->
+          <div>
+            <p class="px-2.5 mb-1.5 text-[11px] font-medium text-ink-secondary">Administration</p>
+            <div class="flex flex-col gap-0.5 text-[13px] text-ink-secondary">
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">admin_panel_settings</span>
+                <span>User Management</span>
+              </a>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 h-8 rounded-lg hover:bg-canvas/60 hover:text-ink transition-colors">
+                <span class="material-symbols-outlined text-[17px]">settings</span>
+                <span>Settings</span>
+              </a>
+            </div>
+          </div>
+        </div>
+  
+        <!-- Single Bottom Account Card -->
+        <div class="pt-3 border-t border-border">
+          <div class="flex items-center justify-between px-2.5 py-2 rounded-lg bg-canvas border border-border shadow-card cursor-pointer">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[11px] font-semibold shrink-0">MI</div>
+              <div class="min-w-0">
+                <p class="text-xs font-semibold text-ink truncate">Meera Iyer</p>
+                <p class="text-[10px] text-ink-secondary truncate uppercase">Admin</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-ink-secondary">unfold_more</span>
+          </div>
+        </div>
+      </aside>
+  
+      <!-- Main Content Column -->
+      <div class="flex-1 min-w-0 flex flex-col p-2.5 lg:p-4 lg:pl-1">
+        <!-- Compact Top Header (Single Upload File CTA) -->
+        <header class="h-12 px-2 flex items-center justify-between gap-3 mb-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <button type="button" class="lg:hidden p-1.5 rounded-lg bg-canvas border border-border text-ink-secondary" aria-label="Open navigation" onclick="toggleSidebar(true)">
+              <span class="material-symbols-outlined text-[18px]">menu</span>
+            </button>
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs text-ink-secondary whitespace-nowrap">
+              <span class="hidden sm:inline">Suro Bharati Workspace</span>
+              <span class="material-symbols-outlined text-[14px] hidden sm:inline">chevron_right</span>
+              <span class="font-medium text-ink">Documents</span>
+            </nav>
+          </div>
+  
+          <div class="flex items-center gap-2 min-w-0">
+            <div class="relative hidden sm:block w-60">
+              <span class="material-symbols-outlined text-[15px] text-ink-secondary absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+              <input type="text" id="doc-search" oninput="filterDocs()" placeholder="Search files, folders..." class="w-full h-8 pl-8 pr-10 text-xs bg-canvas border border-border rounded-md text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <kbd class="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-medium text-ink-secondary bg-subtle border border-border px-1 py-0.5 rounded">⌘K</kbd>
+            </div>
+            <button type="button" class="w-8 h-8 rounded-md bg-canvas border border-border flex items-center justify-center text-ink-secondary hover:text-ink relative shrink-0" aria-label="Notifications">
+              <span class="material-symbols-outlined text-[17px]">notifications</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-accent absolute top-1.5 right-1.5"></span>
+            </button>
+            <label for="file-upload-input" class="h-8 px-3 rounded-md bg-accent hover:bg-accent-hover text-white text-xs font-medium flex items-center gap-1.5 transition-colors shadow-card whitespace-nowrap shrink-0 cursor-pointer">
+              <span class="material-symbols-outlined text-[15px]">upload_file</span>
+              <span>Upload File</span>
+            </label>
+            <input id="file-upload-input" type="file" class="sr-only" onchange="handleFilePick(this)">
+          </div>
+        </header>
+  
+        <!-- Main Rounded White Canvas Card -->
+        <main class="flex-1 bg-canvas rounded-2xl border border-border shadow-card p-4 lg:p-6 flex flex-col gap-5">
+          <!-- Title & Secondary Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-semibold text-ink tracking-tight">Documents</h1>
+              <p class="text-xs text-ink-secondary mt-0.5">Centralized project files, approvals, and media assets for Suro Bharati.</p>
+            </div>
+  
+            <div class="flex items-center gap-2 self-start sm:self-auto">
+              <button type="button" onclick="toggleFolderModal(true)" class="h-8 px-3 rounded-lg bg-canvas border border-border hover:bg-subtle text-xs font-medium text-ink inline-flex items-center gap-1.5 transition-colors whitespace-nowrap">
+                <span class="material-symbols-outlined text-[15px] text-ink-secondary">create_new_folder</span>
+                <span>New Folder</span>
+              </button>
+  
+              <div class="inline-flex items-center p-0.5 rounded-lg bg-subtle border border-border" role="group" aria-label="View mode">
+                <button type="button" id="btn-view-list" onclick="setViewMode(&#39;list&#39;)" class="p-1.5 rounded-md bg-canvas text-ink shadow-card transition-colors" aria-label="List view">
+                  <span class="material-symbols-outlined text-[16px]">view_list</span>
+                </button>
+                <button type="button" id="btn-view-grid" onclick="setViewMode(&#39;grid&#39;)" class="p-1.5 rounded-md text-ink-secondary hover:text-ink transition-colors" aria-label="Grid view">
+                  <span class="material-symbols-outlined text-[16px]">grid_view</span>
+                </button>
+              </div>
+            </div>
+          </div>
+  
+          <!-- Inline New Folder Form (Hidden by default) -->
+          <div id="new-folder-bar" hidden class="p-3 rounded-xl bg-subtle/70 border border-border flex flex-col sm:flex-row sm:items-center gap-2.5">
+            <div class="flex items-center gap-2 flex-1">
+              <span class="material-symbols-outlined text-[18px] text-accent">folder</span>
+              <input type="text" id="new-folder-input" placeholder="Enter folder name (e.g. Jury Scoresheets)" class="flex-1 h-8 px-3 text-xs bg-canvas border border-border rounded-lg text-ink placeholder:text-ink-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="createFolder()" class="h-8 px-3 rounded-lg bg-accent hover:bg-accent-hover text-white text-xs font-medium">Create</button>
+              <button type="button" onclick="toggleFolderModal(false)" class="h-8 px-3 rounded-lg bg-canvas border border-border text-xs font-medium text-ink-secondary hover:text-ink">Cancel</button>
+            </div>
+          </div>
+  
+          <!-- Project & Folder Filter Strip -->
+          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+            <!-- Folder Pills -->
+            <div class="flex items-center gap-1.5 flex-wrap" role="tablist" aria-label="Folder filter">
+              <button type="button" role="tab" aria-selected="true" onclick="setFolder(&#39;all&#39;, this)" class="folder-tab h-8 px-3 rounded-lg text-xs font-medium bg-accent text-white shadow-card transition-colors whitespace-nowrap">All files (6)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setFolder(&#39;Approvals&#39;, this)" class="folder-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Approvals (3)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setFolder(&#39;General&#39;, this)" class="folder-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">General (2)</button>
+              <button type="button" role="tab" aria-selected="false" onclick="setFolder(&#39;Media&#39;, this)" class="folder-tab h-8 px-3 rounded-lg text-xs font-medium bg-subtle text-ink-secondary hover:text-ink transition-colors whitespace-nowrap">Media (1)</button>
+            </div>
+  
+            <!-- Project & Type Selectors -->
+            <div class="flex items-center gap-2 flex-wrap">
+              <label for="project-select" class="sr-only">Project</label>
+              <select id="project-select" onchange="filterDocs()" class="h-8 pl-3 pr-8 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <option value="all">All Projects</option>
+                <option value="Annual Cultural Programme 2027" selected>Annual Cultural Programme 2027</option>
+                <option value="Student Admission Management">Student Admission Management</option>
+                <option value="Website Automation">Website Automation</option>
+              </select>
+  
+              <label for="type-select" class="sr-only">File type</label>
+              <select id="type-select" onchange="filterDocs()" class="h-8 pl-3 pr-8 text-xs font-medium bg-canvas border border-border rounded-lg text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                <option value="all">All types</option>
+                <option value="PDF">PDF</option>
+                <option value="XLSX">Spreadsheets</option>
+                <option value="DOCX">Documents</option>
+                <option value="PNG">Images</option>
+              </select>
+            </div>
+          </div>
+  
+          <!-- Quick-Access Folder Cards -->
+          <section aria-label="Folders" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-stretch">
+            <button type="button" onclick="setFolderByName(&#39;Approvals&#39;)" class="p-3.5 rounded-xl border border-border bg-subtle/40 hover:bg-subtle/80 hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">verified</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-ink truncate">Approvals</p>
+                  <p class="text-[11px] text-ink-secondary tabular-nums">3 files · 5.1 MB</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-ink-secondary">chevron_right</span>
+            </button>
+  
+            <button type="button" onclick="setFolderByName(&#39;General&#39;)" class="p-3.5 rounded-xl border border-border bg-subtle/40 hover:bg-subtle/80 hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">folder_open</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-ink truncate">General</p>
+                  <p class="text-[11px] text-ink-secondary tabular-nums">2 files · 4.3 MB</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-ink-secondary">chevron_right</span>
+            </button>
+  
+            <button type="button" onclick="setFolderByName(&#39;Media&#39;)" class="p-3.5 rounded-xl border border-border bg-subtle/40 hover:bg-subtle/80 hover:border-border-strong text-left flex items-center justify-between gap-3 transition-colors">
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-9 h-9 rounded-lg bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">perm_media</span>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-semibold text-ink truncate">Media</p>
+                  <p class="text-[11px] text-ink-secondary tabular-nums">1 file · 4.6 MB</p>
+                </div>
+              </div>
+              <span class="material-symbols-outlined text-[16px] text-ink-secondary">chevron_right</span>
+            </button>
+          </section>
+  
+          <!-- Sleek Drag-and-Drop Upload Strip -->
+          <label for="file-upload-input" class="px-4 py-3.5 rounded-xl border border-dashed border-border-strong bg-subtle/30 hover:bg-accent-soft/40 hover:border-accent-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 cursor-pointer transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-lg bg-canvas border border-border flex items-center justify-center text-accent shrink-0 shadow-card">
+                <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+              </div>
+              <div class="min-w-0">
+                <p class="text-xs font-medium text-ink">Drop PDF, DOCX, XLSX, PPTX, PNG, JPG or TXT files here</p>
+                <p class="text-[11px] text-ink-secondary">Max 25 MB per file · Automatically versioned per project</p>
+              </div>
+            </div>
+            <span class="h-8 px-3 rounded-lg bg-canvas border border-border text-xs font-medium text-ink inline-flex items-center justify-center shrink-0 shadow-card">Browse Files</span>
+          </label>
+  
+          <!-- Document List View -->
+          <section id="docs-list-view" aria-label="Document List" class="rounded-xl border border-border bg-canvas shadow-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-subtle/70 border-b border-border text-[11px] font-semibold text-ink-secondary uppercase tracking-wider">
+                    <th class="py-2.5 px-4">Document</th>
+                    <th class="py-2.5 px-4">Folder</th>
+                    <th class="py-2.5 px-4">Uploaded By</th>
+                    <th class="py-2.5 px-4">Modified</th>
+                    <th class="py-2.5 px-4">Status</th>
+                    <th class="py-2.5 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="doc-table-body" class="divide-y divide-border text-xs">
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="Approvals" data-type="PDF" data-name="Stage_Lighting_Cue_Sheet_2027.pdf">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-bold shrink-0">PDF</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Stage_Lighting_Cue_Sheet_2027.pdf</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">2.4 MB · v2.1</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">Approvals</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-semibold shrink-0">RD</span>
+                        <span class="text-ink">Rohan Deshmukh</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 16, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+  
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="Approvals" data-type="XLSX" data-name="Annual_Cultural_Budget_Q4.xlsx">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[10px] font-bold shrink-0">XLSX</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Annual_Cultural_Budget_Q4.xlsx</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">840 KB · v1.4</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">Approvals</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-[10px] font-semibold shrink-0">KN</span>
+                        <span class="text-ink">Kavita Nair</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 15, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-warning-soft text-warning text-[11px] font-medium">Pending Review</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+  
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="General" data-type="DOCX" data-name="Student_Eligibility_Guidelines.docx">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-bold shrink-0">DOCX</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Student_Eligibility_Guidelines.docx</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">1.1 MB · v1.0</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">General</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-[10px] font-semibold shrink-0">AR</span>
+                        <span class="text-ink">Ananya Rao</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 14, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+  
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="Media" data-type="PNG" data-name="Recital_Stage_Layout_Blueprint.png">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-bold shrink-0">PNG</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Recital_Stage_Layout_Blueprint.png</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">4.6 MB · High-res</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">Media</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-lavender text-pastel-lavenderInk flex items-center justify-center text-[10px] font-semibold shrink-0">RD</span>
+                        <span class="text-ink">Rohan Deshmukh</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 12, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+  
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="General" data-type="PDF" data-name="Hindustani_Vocal_Syllabus_2027.pdf">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-bold shrink-0">PDF</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Hindustani_Vocal_Syllabus_2027.pdf</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">3.2 MB · v3.0</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">General</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+                        <span class="text-ink">Meera Iyer</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 10, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+  
+                  <tr class="doc-row hover:bg-subtle/40 transition-colors" data-folder="Approvals" data-type="PDF" data-name="Costume_Vendor_Agreement_Signed.pdf">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-bold shrink-0">PDF</span>
+                        <div class="min-w-0">
+                          <p class="font-medium text-ink truncate">Costume_Vendor_Agreement_Signed.pdf</p>
+                          <p class="text-[11px] text-ink-secondary tabular-nums">1.9 MB · Signed</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">Approvals</span></td>
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+                        <span class="text-ink">Meera Iyer</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 08, 2026</td>
+                    <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+                    <td class="py-3 px-4 text-right">
+                      <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+                        <span class="material-symbols-outlined text-[16px]">download</span>
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+  
+          <!-- Document Grid View (Hidden by default, toggleable) -->
+          <section id="docs-grid-view" hidden aria-label="Document Grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
+            <article class="doc-card p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col justify-between gap-3" data-folder="Approvals" data-type="PDF" data-name="Stage_Lighting_Cue_Sheet_2027.pdf">
+              <div class="flex items-start justify-between gap-2">
+                <span class="w-9 h-9 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-xs font-bold">PDF</span>
+                <span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-ink truncate">Stage_Lighting_Cue_Sheet_2027.pdf</p>
+                <p class="text-[11px] text-ink-secondary mt-0.5 tabular-nums">Approvals · 2.4 MB · Dec 16</p>
+              </div>
+            </article>
+  
+            <article class="doc-card p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col justify-between gap-3" data-folder="Approvals" data-type="XLSX" data-name="Annual_Cultural_Budget_Q4.xlsx">
+              <div class="flex items-start justify-between gap-2">
+                <span class="w-9 h-9 rounded-lg bg-pastel-mint text-pastel-mintInk flex items-center justify-center text-xs font-bold">XLSX</span>
+                <span class="px-2 py-0.5 rounded-full bg-warning-soft text-warning text-[11px] font-medium">Pending Review</span>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-ink truncate">Annual_Cultural_Budget_Q4.xlsx</p>
+                <p class="text-[11px] text-ink-secondary mt-0.5 tabular-nums">Approvals · 840 KB · Dec 15</p>
+              </div>
+            </article>
+  
+            <article class="doc-card p-4 rounded-xl border border-border bg-canvas shadow-card flex flex-col justify-between gap-3" data-folder="General" data-type="DOCX" data-name="Student_Eligibility_Guidelines.docx">
+              <div class="flex items-start justify-between gap-2">
+                <span class="w-9 h-9 rounded-lg bg-pastel-sky text-pastel-skyInk flex items-center justify-center text-xs font-bold">DOCX</span>
+                <span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-ink truncate">Student_Eligibility_Guidelines.docx</p>
+                <p class="text-[11px] text-ink-secondary mt-0.5 tabular-nums">General · 1.1 MB · Dec 14</p>
+              </div>
+            </article>
+          </section>
+        </main>
+      </div>
+    </div>
+  
+    <script>
+      let activeFolder = 'all';
+  
+      function toggleSidebar(open) {
+        const sidebar = document.getElementById('app-sidebar');
+        const backdrop = document.getElementById('sidebar-backdrop');
+        if (open) {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        } else {
+          sidebar.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+      }
+  
+      function toggleFolderModal(show) {
+        document.getElementById('new-folder-bar').hidden = !show;
+        if (show) document.getElementById('new-folder-input').focus();
+      }
+  
+      function createFolder() {
+        const input = document.getElementById('new-folder-input');
+        const name = input.value.trim();
+        if (!name) return;
+        input.value = '';
+        toggleFolderModal(false);
+      }
+  
+      function setViewMode(mode) {
+        const listView = document.getElementById('docs-list-view');
+        const gridView = document.getElementById('docs-grid-view');
+        const btnList = document.getElementById('btn-view-list');
+        const btnGrid = document.getElementById('btn-view-grid');
+  
+        const isList = mode === 'list';
+        listView.hidden = !isList;
+        gridView.hidden = isList;
+  
+        btnList.classList.toggle('bg-canvas', isList);
+        btnList.classList.toggle('text-ink', isList);
+        btnList.classList.toggle('shadow-card', isList);
+        btnList.classList.toggle('text-ink-secondary', !isList);
+  
+        btnGrid.classList.toggle('bg-canvas', !isList);
+        btnGrid.classList.toggle('text-ink', !isList);
+        btnGrid.classList.toggle('shadow-card', !isList);
+        btnGrid.classList.toggle('text-ink-secondary', isList);
+      }
+  
+      function setFolder(folder, tabEl) {
+        activeFolder = folder;
+        document.querySelectorAll('.folder-tab').forEach((t) => {
+          t.classList.remove('bg-accent', 'text-white', 'shadow-card');
+          t.classList.add('bg-subtle', 'text-ink-secondary');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tabEl.classList.add('bg-accent', 'text-white', 'shadow-card');
+        tabEl.classList.remove('bg-subtle', 'text-ink-secondary');
+        tabEl.setAttribute('aria-selected', 'true');
+        filterDocs();
+      }
+  
+      function setFolderByName(folder) {
+        const tabs = Array.from(document.querySelectorAll('.folder-tab'));
+        const match = tabs.find((t) => t.textContent.startsWith(folder));
+        if (match) setFolder(folder, match);
+      }
+  
+      function filterDocs() {
+        const query = (document.getElementById('doc-search').value || '').toLowerCase();
+        const type = document.getElementById('type-select').value;
+  
+        document.querySelectorAll('.doc-row, .doc-card').forEach((el) => {
+          const f = el.getAttribute('data-folder');
+          const t = el.getAttribute('data-type');
+          const n = (el.getAttribute('data-name') || '').toLowerCase();
+          const matchFolder = activeFolder === 'all' || f === activeFolder;
+          const matchType = type === 'all' || t === type;
+          const matchSearch = !query || n.includes(query);
+          el.hidden = !(matchFolder && matchType && matchSearch);
+        });
+      }
+  
+      function handleFilePick(input) {
+        if (!input.files || !input.files.length) return;
+        const file = input.files[0];
+        const tbody = document.getElementById('doc-table-body');
+        const tr = document.createElement('tr');
+        tr.className = 'doc-row hover:bg-subtle/40 transition-colors';
+        tr.setAttribute('data-folder', 'General');
+        tr.setAttribute('data-type', 'PDF');
+        tr.setAttribute('data-name', file.name);
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-bold shrink-0">FILE</span>
+              <div class="min-w-0">
+                <p class="font-medium text-ink truncate">${file.name.replace(/</g, '&lt;')}</p>
+                <p class="text-[11px] text-ink-secondary tabular-nums">${Math.max(1, Math.round(file.size / 1024))} KB · Just uploaded</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-md bg-subtle text-ink-secondary font-medium">General</span></td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-pastel-peach text-pastel-peachInk flex items-center justify-center text-[10px] font-semibold shrink-0">MI</span>
+              <span class="text-ink">Meera Iyer</span>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-ink-secondary tabular-nums whitespace-nowrap">Dec 16, 2026</td>
+          <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full bg-success-soft text-success text-[11px] font-medium">Approved</span></td>
+          <td class="py-3 px-4 text-right">
+            <button type="button" class="p-1.5 rounded-md text-ink-secondary hover:text-ink hover:bg-subtle" aria-label="Download file">
+              <span class="material-symbols-outlined text-[16px]">download</span>
+            </button>
+          </td>
+        `;
+        tbody.prepend(tr);
+      }
+    </script>
+  
+  
+  </body></html>

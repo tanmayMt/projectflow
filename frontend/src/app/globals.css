@@ -249,6 +249,58 @@ body {
   contain-intrinsic-size: 168px;
 }
 
+.calendar-day {
+  border-color: var(--border);
+}
+
+.calendar-day-outside {
+  border-color: color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.calendar-day:hover {
+  border-color: color-mix(in srgb, var(--primary) 40%, transparent);
+}
+
+.calendar-day-accent,
+.calendar-day-accent:hover {
+  border-color: var(--primary);
+}
+
+.calendar-chip-overdue,
+.calendar-card-overdue {
+  border-color: #fecaca;
+}
+
+.dark .calendar-chip-overdue,
+.dark .calendar-card-overdue {
+  border-color: #7f1d1d;
+}
+
+.calendar-card-milestone {
+  border-color: var(--primary-border);
+}
+
+.comm-channel-active {
+  border-color: var(--primary-border);
+}
+
+.comm-pinned {
+  border-color: var(--primary-border);
+}
+
+.comm-composer:focus-within {
+  border-color: var(--primary-border);
+}
+
+.docs-dropzone:hover,
+.docs-dropzone-active {
+  border-color: var(--primary-border);
+}
+
+.docs-folder-card:hover {
+  border-color: var(--border-strong);
+}
+
 input[type="date"]::-webkit-calendar-picker-indicator {
   opacity: 0.7;
 }

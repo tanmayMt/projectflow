@@ -23,6 +23,7 @@ export function CreateTaskDialog({
   projects,
   defaultProjectId,
   defaultStatus,
+  defaultDueDate,
   onCreated,
 }: {
   open: boolean;
@@ -30,6 +31,7 @@ export function CreateTaskDialog({
   projects: ProjectOption[];
   defaultProjectId?: string;
   defaultStatus?: string;
+  defaultDueDate?: string;
   onCreated: () => void | Promise<void>;
 }) {
   const { request } = useApi();
@@ -54,8 +56,10 @@ export function CreateTaskDialog({
       title: "",
       description: "",
       assigneeIds: [],
+      startDate: defaultDueDate ?? "",
+      dueDate: defaultDueDate ?? "",
     }));
-  }, [open, defaultProjectId, projects]);
+  }, [open, defaultProjectId, defaultDueDate, projects]);
 
   const selected = projects.find((project) => project.id === form.projectId);
   const members = selected?.members?.map((member) => member.user) ?? [];
