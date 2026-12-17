@@ -27,24 +27,41 @@ export const TaskCard = memo(function TaskCard({
   onOpen,
   onStatusChange,
   className,
+  dragging = false,
+  overlay = false,
+  boardCard = false,
 }: {
   task: TaskCardData;
   onOpen: () => void;
   onStatusChange?: (status: string) => void;
   className?: string;
+  dragging?: boolean;
+  overlay?: boolean;
+  boardCard?: boolean;
 }) {
+  const interactive = !overlay && !boardCard;
+
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen();
-        }
-      }}
-      className={cn("task-card w-full cursor-pointer rounded-xl border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] hover:border-primary/40", className)}
+      role={interactive ? "button" : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      onClick={overlay ? undefined : onOpen}
+      onKeyDown={
+        interactive
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onOpen();
+              }
+            }
+          : undefined
+      }
+      className={cn(
+        "task-card w-full rounded-xl border border-border bg-card p-3 text-left shadow-[var(--shadow-card)] hover:border-primary/40",
+        overlay ? "task-card-overlay cursor-grabbing shadow-[0_14px_32px_rgba(24,24,27,0.16)] dark:shadow-[0_14px_32px_rgba(0,0,0,0.45)]" : "cursor-grab",
+        dragging && "task-card-dragging border-dashed border-[var(--border-strong)] bg-secondary/70 opacity-40 shadow-none hover:border-[var(--border-strong)]",
+        className,
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <PriorityBadge priority={task.priority} />
@@ -73,8 +90,15 @@ export const TaskCard = memo(function TaskCard({
           {task._count?.attachments ?? 0}
         </span>
       </div>
-      {onStatusChange && task.status ? (
-        <div className="mt-2" onPointerDown={(event) => event.stopPropagation()} onClick={(event) => event.stopPropagation()}>
+      {onStatusChange && task.status && !overlay ? (
+        <div
+          className="mt-2"
+          onPointerDown={(event) => event.stopPropagation()}
+          onMouseDown={(event) => event.stopPropagation()}
+          onTouchStart={(event) => event.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
+          onKeyDown={(event) => event.stopPropagation()}
+        >
           <NativeSelect aria-label={`Change status for ${task.title}`} value={task.status} onChange={(event) => onStatusChange(event.target.value)}>
             <option value="TODO">To Do</option>
             <option value="IN_PROGRESS">In Progress</option>
@@ -82,6 +106,8 @@ export const TaskCard = memo(function TaskCard({
             <option value="COMPLETED">Completed</option>
           </NativeSelect>
         </div>
+      ) : overlay && task.status ? (
+        <div className="mt-2 h-9" aria-hidden="true" />
       ) : null}
     </div>
   );

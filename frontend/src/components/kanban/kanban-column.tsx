@@ -17,6 +17,8 @@ export function KanbanColumn({
   count,
   canAdd,
   onAdd,
+  boardDragging = false,
+  dropState = "idle",
   children,
 }: {
   id: string;
@@ -24,14 +26,26 @@ export function KanbanColumn({
   count: number;
   canAdd?: boolean;
   onAdd?: () => void;
+  boardDragging?: boolean;
+  dropState?: "idle" | "valid" | "invalid";
   children: React.ReactNode;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id });
+  const { setNodeRef, isOver } = useDroppable({
+    id,
+    data: { type: "column", status: id },
+  });
+  const activeDrop = isOver && dropState !== "idle" ? dropState : "idle";
 
   return (
     <section
       ref={setNodeRef}
-      className={cn("flex min-h-[28rem] w-[260px] shrink-0 flex-col rounded-xl border border-border bg-secondary p-3 xl:w-auto xl:min-w-0 xl:flex-1", isOver && "ring-2 ring-primary/40")}
+      data-column={id}
+      className={cn(
+        "flex min-h-[28rem] w-[260px] shrink-0 flex-col rounded-xl border border-border bg-secondary p-3 transition-[border-color,box-shadow,background-color] duration-150 xl:w-auto xl:min-w-0 xl:flex-1",
+        boardDragging && "border-dashed",
+        activeDrop === "valid" && "border-primary bg-primary-soft/50 shadow-[var(--shadow-card)] ring-2 ring-primary/30",
+        activeDrop === "invalid" && "border-[var(--danger-dot)] bg-[var(--danger-soft)]/70",
+      )}
     >
       <header className="mb-3 flex items-center gap-2">
         <span className={cn("h-2 w-2 rounded-full", dots[id] ?? "bg-muted")} />
@@ -55,7 +69,20 @@ export function KanbanColumn({
           </DropdownMenu>
         </div>
       </header>
-      <div className="flex min-h-0 max-h-[calc(100vh-240px)] flex-1 flex-col">{children}</div>
+      <div className={cn("flex min-h-0 max-h-[calc(100vh-240px)] flex-1 flex-col", boardDragging && "min-h-[12rem]")}>
+        {children}
+        {boardDragging && count === 0 ? (
+          <div
+            className={cn(
+              "mt-1 flex min-h-24 items-center justify-center rounded-xl border border-dashed border-[var(--border-strong)] px-3 text-center text-[12px] text-muted",
+              activeDrop === "valid" && "border-primary bg-card text-foreground",
+              activeDrop === "invalid" && "border-[var(--danger-dot)] text-danger",
+            )}
+          >
+            {activeDrop === "invalid" ? "This task cannot move here" : "Drop task here"}
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

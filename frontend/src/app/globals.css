@@ -261,6 +261,29 @@ body {
   contain-intrinsic-size: 168px;
 }
 
+.task-card-overlay,
+.task-card-dragging {
+  content-visibility: visible;
+}
+
+.board-draggable {
+  touch-action: pan-x pan-y;
+}
+
+.board-dragging .board-draggable {
+  touch-action: none;
+}
+
+.board-dragging,
+.board-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.board-scroll {
+  scrollbar-gutter: stable;
+}
+
 .calendar-day {
   border-color: var(--border);
 }
