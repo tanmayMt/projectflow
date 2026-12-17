@@ -147,7 +147,7 @@ export function CreateTaskDialog({
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
               Cancel
             </Button>
-            <Button type="submit" disabled={loading}>
+            <Button type="submit" loading={loading}>
               {loading ? "Creating..." : "Create task"}
             </Button>
           </div>

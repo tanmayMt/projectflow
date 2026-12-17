@@ -57,7 +57,7 @@ function toAxiosConfig(path: string, options: ApiOptions, responseType: AxiosReq
 function throwApiError(error: unknown): never {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError<{ error?: { message?: string; details?: unknown } }>;
-    const status = axiosError.response?.status ?? 500;
+    const status = axiosError.response?.status ?? 0;
     const payload = axiosError.response?.data;
     throw new ApiError(payload?.error?.message ?? axiosError.message ?? "Request failed", status, payload?.error?.details);
   }
@@ -74,6 +74,7 @@ export async function api<T>(path: string, options: ApiOptions = {}): Promise<T>
     return payload.data as T;
   } catch (error) {
     if (error instanceof ApiError) throw error;
+    if (axios.isCancel(error)) throw error;
     throwApiError(error);
   }
 }
@@ -88,6 +89,7 @@ export async function apiWithMeta<T>(path: string, options: ApiOptions = {}) {
     return payload as { success: true; data: T; meta?: Record<string, unknown> };
   } catch (error) {
     if (error instanceof ApiError) throw error;
+    if (axios.isCancel(error)) throw error;
     throwApiError(error);
   }
 }

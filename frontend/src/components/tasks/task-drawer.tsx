@@ -382,7 +382,7 @@ export function TaskDrawer({ taskId, onClose, onChanged }: { taskId: string | nu
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" loading={saving}>
                 {saving ? "Saving..." : "Save changes"}
               </Button>
             </div>

@@ -97,6 +97,14 @@ body,
 }
 
 html {
+  background: #f7f7f5;
+}
+
+html.dark {
+  background: #141311;
+}
+
+html {
   color-scheme: light;
 }
 
@@ -155,6 +163,10 @@ body {
 
 .dark .wash-mint {
   background: radial-gradient(circle at 100% 100%, rgba(74, 222, 128, 0.16) 0%, var(--card) 70%);
+}
+
+.app-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 80%, transparent);
 }
 
 .workspace-panel {
@@ -380,6 +392,174 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.app-loader {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.app-loader-orbit {
+  position: relative;
+  display: grid;
+  width: 88px;
+  height: 88px;
+  place-items: center;
+}
+
+.app-loader-ring {
+  position: absolute;
+  inset: 0;
+  width: 88px;
+  height: 88px;
+  animation: app-loader-spin 0.9s linear infinite;
+}
+
+.app-loader-ring-still {
+  animation: none;
+}
+
+.app-loader-ring circle {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.app-loader-ring-track {
+  stroke: color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+
+.app-loader-ring-arc {
+  stroke: var(--primary);
+  stroke-linecap: round;
+  stroke-dasharray: 74 195;
+}
+
+.app-loader-symbol {
+  width: 40px;
+}
+
+.app-loader-name {
+  margin: 2px 0 0;
+  color: var(--foreground);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+@media (max-width: 480px) {
+  .app-loader-orbit,
+  .app-loader-ring {
+    width: 80px;
+    height: 80px;
+  }
+
+  .app-loader-symbol {
+    width: 36px;
+  }
+}
+
+.app-loader-bar {
+  position: relative;
+  width: min(168px, 46vw);
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--primary) 18%, var(--border));
+}
+
+.app-loader-bar span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  border-radius: inherit;
+  background: var(--primary);
+  animation: app-loader-slide 1.15s ease-in-out infinite;
+}
+
+.app-loader-text,
+.content-loader p,
+.app-loader-error p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  text-align: center;
+}
+
+.app-loader-error {
+  display: flex;
+  max-width: 22rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.content-loader {
+  display: flex;
+  min-height: 220px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.btn-spinner {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-top-color: currentColor;
+  border-radius: 999px;
+  animation: btn-spin 0.7s linear infinite;
+}
+
+@keyframes app-loader-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+@keyframes app-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-ring {
+    animation: none;
+  }
+
+  .app-loader-bar span {
+    width: 100%;
+    animation: none;
+    opacity: 0.72;
+  }
+
+  .btn-spinner {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.8;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -63,7 +63,7 @@ export default function SettingsPage() {
               <Label required>New password</Label>
               <Input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} required minLength={8} />
             </div>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" loading={saving}>
               {saving ? "Updating..." : "Update password"}
             </Button>
           </form>

@@ -151,7 +151,7 @@ export default function ProjectsPage() {
                     <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={creating}>
+                    <Button type="submit" loading={creating}>
                       {creating ? "Creating..." : "Create"}
                     </Button>
                   </div>

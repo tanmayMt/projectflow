@@ -11,9 +11,87 @@
           var theme = localStorage.getItem("projectflow-theme") || "light";
           var dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
           if (dark) document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = dark ? "dark" : "light";
+          document.documentElement.style.background = dark ? "#141311" : "#f7f7f5";
         } catch (e) {}
       })();
     </script>
+    <style>
+      html, body { margin: 0; min-height: 100%; background: #f7f7f5; }
+      html.dark, html.dark body { background: #141311; }
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        padding: 24px;
+        background: #f7f7f5;
+        color: #52525b;
+        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      }
+      html.dark #boot-loader { background: #141311; color: #b5b3ab; }
+      .boot-orbit {
+        position: relative;
+        display: grid;
+        width: 88px;
+        height: 88px;
+        place-items: center;
+      }
+      .boot-ring {
+        position: absolute;
+        inset: 0;
+        width: 88px;
+        height: 88px;
+        animation: boot-spin 0.9s linear infinite;
+      }
+      .boot-ring circle { fill: none; stroke-width: 2.5; }
+      .boot-ring-track { stroke: #f3d2c4; }
+      html.dark .boot-ring-track { stroke: #4a3024; }
+      .boot-ring-arc {
+        stroke: #c2410c;
+        stroke-linecap: round;
+        stroke-dasharray: 74 195;
+      }
+      html.dark .boot-ring-arc { stroke: #ea580c; }
+      .boot-mark {
+        position: relative;
+        display: block;
+        width: 40px;
+        aspect-ratio: 810 / 728;
+        overflow: hidden;
+      }
+      .boot-mark img {
+        position: absolute;
+        display: block;
+        width: calc(100% * 1254 / 810);
+        max-width: none;
+        height: auto;
+        left: calc(-100% * 218 / 810);
+        top: calc(-100% * 238 / 728);
+      }
+      .boot-name {
+        margin: 2px 0 0;
+        color: #18181b;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+      }
+      html.dark .boot-name { color: #f4f4f0; }
+      .boot-text { margin: 0; font-size: 13px; letter-spacing: 0.01em; }
+      @keyframes boot-spin { to { transform: rotate(360deg); } }
+      @media (max-width: 480px) {
+        .boot-orbit, .boot-ring { width: 80px; height: 80px; }
+        .boot-mark { width: 36px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-ring { animation: none; }
+      }
+    </style>
     <title>ProjectFlow</title>
     <meta name="description" content="Project and team management for Suro Bharati Sangeet Kala Kendra" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -34,6 +112,19 @@
     </noscript>
   </head>
   <body>
+    <div id="boot-loader" role="status" aria-live="polite" aria-label="Loading your workspace">
+      <div class="boot-orbit" aria-hidden="true">
+        <svg class="boot-ring" viewBox="0 0 88 88">
+          <circle class="boot-ring-track" cx="44" cy="44" r="42.75"></circle>
+          <circle class="boot-ring-arc" cx="44" cy="44" r="42.75"></circle>
+        </svg>
+        <span class="boot-mark">
+          <img src="/logo/favicon.png" alt="" width="1254" height="1254" decoding="async" />
+        </span>
+      </div>
+      <p class="boot-name">ProjectFlow</p>
+      <p class="boot-text">Loading your workspace...</p>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

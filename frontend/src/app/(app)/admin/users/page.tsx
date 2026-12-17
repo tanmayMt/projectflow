@@ -75,7 +75,7 @@ export default function AdminUsersPage() {
           <Input value={form.designation} onChange={(event) => setForm({ ...form, designation: event.target.value })} />
         </div>
         <div className="flex items-end">
-          <Button type="submit" disabled={creating}>
+          <Button type="submit" loading={creating}>
             {creating ? "Adding..." : "Add user"}
           </Button>
         </div>

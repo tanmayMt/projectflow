@@ -54,6 +54,10 @@ function DashboardSkeleton() {
         <Skeleton className="h-64 lg:col-span-5" />
         <Skeleton className="h-64 lg:col-span-7" />
       </div>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Skeleton className="h-56 lg:col-span-6" />
+        <Skeleton className="h-56 lg:col-span-6" />
+      </div>
     </div>
   );
 }

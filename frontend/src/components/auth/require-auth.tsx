@@ -1,16 +1,10 @@
 import { Navigate, useLocation } from "react-router-dom";
+import { AppLoader } from "@/components/ui/app-loader";
 import { useAuth } from "@/lib/auth";
 
 function AuthLoading() {
-  return (
-    <div className="shell-glow flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-sm space-y-3">
-        <div className="h-8 w-40 animate-pulse rounded-lg bg-secondary" />
-        <div className="h-24 animate-pulse rounded-lg bg-secondary" />
-        <div className="h-24 animate-pulse rounded-lg bg-secondary" />
-      </div>
-    </div>
-  );
+  const { sessionError, retrySession } = useAuth();
+  return <AppLoader error={sessionError} onRetry={sessionError ? retrySession : undefined} />;
 }
 
 export function RequireAuth({ children }: { children: React.ReactNode }) {

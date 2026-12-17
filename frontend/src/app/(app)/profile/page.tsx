@@ -66,7 +66,7 @@ export default function ProfilePage() {
               <Label>Bio</Label>
               <Textarea value={form.bio} onChange={(event) => setForm({ ...form, bio: event.target.value })} />
             </div>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" loading={saving}>
               {saving ? "Saving..." : "Save profile"}
             </Button>
           </form>

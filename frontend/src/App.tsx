@@ -1,8 +1,9 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Navigate, Outlet, Route, Routes } from "react-router-dom";
 import { GuestOnly, RequireAuth } from "@/components/auth/require-auth";
 import { AppShell } from "@/components/layout/app-shell";
-import { PageSkeleton } from "@/components/ui/page-skeleton";
+import { AppLoader } from "@/components/ui/app-loader";
+import { ContentLoader } from "@/components/ui/content-loader";
 
 const LoginPage = lazy(() => import("@/app/login/page"));
 const RegisterPage = lazy(() => import("@/app/register/page"));
@@ -28,7 +29,7 @@ function WorkspaceLayout() {
   return (
     <RequireAuth>
       <AppShell>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<ContentLoader />}>
           <Outlet />
         </Suspense>
       </AppShell>
@@ -37,8 +38,12 @@ function WorkspaceLayout() {
 }
 
 export function App() {
+  useEffect(() => {
+    document.getElementById("boot-loader")?.remove();
+  }, []);
+
   return (
-    <Suspense fallback={<PageSkeleton />}>
+    <Suspense fallback={<AppLoader />}>
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route

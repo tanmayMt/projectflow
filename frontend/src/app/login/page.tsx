@@ -80,7 +80,7 @@ export default function LoginPage() {
 
         {error ? <p className="text-sm text-danger">{error}</p> : null}
 
-        <Button type="submit" className="mt-1 h-10 w-full rounded-md text-xs font-semibold" disabled={loading}>
+        <Button type="submit" className="mt-1 h-10 w-full rounded-md text-xs font-semibold" loading={loading}>
           <span>{loading ? "Signing in..." : "Sign in to workspace"}</span>
           {!loading ? <ArrowRight className="h-4 w-4" /> : null}
         </Button>
